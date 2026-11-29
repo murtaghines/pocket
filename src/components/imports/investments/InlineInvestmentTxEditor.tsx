@@ -21,6 +21,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { Import } from "@/hooks/useImports";
 import type { Account } from "@/hooks/useAccounts";
 import { getAccountDisplayName } from "@/lib/accountColors";
+import { formatQuantity } from "@/lib/displayFormat";
 import { ProcessingPanel } from "./ProcessingPanel";
 import { InvestmentTxEditDrawer } from "./InvestmentTxEditDrawer";
 import type { InvestmentAccountTab } from "./InvestmentDataToolbar";
@@ -214,7 +215,7 @@ export function InlineInvestmentTxEditor({
               <div
                 className="sticky top-0 z-10 grid items-center bg-card border-b border-border"
                 style={{
-                  gridTemplateColumns: "34px 94px 70px 72px minmax(0,1fr) 70px 82px 56px 90px 54px 36px",
+                  gridTemplateColumns: "34px 94px 85px 72px minmax(0,1fr) 70px 90px 68px 100px 54px 36px",
                   gap: 10,
                   padding: "11px 34px",
                 }}
@@ -260,7 +261,7 @@ export function InlineInvestmentTxEditor({
                       key={tx.id}
                       className="grid items-center cursor-pointer transition-[background] duration-100"
                       style={{
-                        gridTemplateColumns: "34px 94px 70px 72px minmax(0,1fr) 70px 82px 56px 90px 54px 36px",
+                        gridTemplateColumns: "34px 94px 85px 72px minmax(0,1fr) 70px 90px 68px 100px 54px 36px",
                         gap: 10,
                         padding: "12px 34px",
                         borderBottom: "1px solid hsl(var(--border) / 0.5)",
@@ -358,7 +359,7 @@ export function InlineInvestmentTxEditor({
                             autoFocus
                           />
                         ) : (
-                          <span>{tx.quantity}</span>
+                          <span>{formatQuantity(tx.quantity)}</span>
                         )}
                       </span>
 

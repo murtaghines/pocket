@@ -13,8 +13,11 @@ import {
   TrendingDown,
   Coins,
   Receipt,
+  Plus,
+  Minus,
 } from "lucide-react";
 import { useLocalization } from "@/hooks/useLocalization";
+import { formatQuantity } from "@/lib/displayFormat";
 import type { InvestmentTransaction } from "@/hooks/useInvestmentTransactions";
 
 interface TransactionsListProps {
@@ -46,7 +49,25 @@ const TYPE_CONFIG = {
     bg: "bg-warning/15",
     badge: "bg-warning text-foreground",
   },
+  deposit: {
+    icon: Plus,
+    color: "text-muted-foreground",
+    bg: "bg-muted",
+    badge: "bg-muted text-muted-foreground",
+  },
+  withdrawal: {
+    icon: Minus,
+    color: "text-muted-foreground",
+    bg: "bg-muted",
+    badge: "bg-muted text-muted-foreground",
+  },
 } as const;
+
+function signedAmount(tx: InvestmentTransaction): number {
+  return tx.type === "sell" || tx.type === "fee" || tx.type === "withdrawal"
+    ? -tx.total_amount
+    : tx.total_amount;
+}
 
 export function TransactionsList({ transactions }: TransactionsListProps) {
   const { t } = useTranslation("investments");
@@ -75,10 +96,7 @@ export function TransactionsList({ transactions }: TransactionsListProps) {
           {displayed.map((tx) => {
             const cfg = TYPE_CONFIG[tx.type as keyof typeof TYPE_CONFIG];
             const Icon = cfg?.icon ?? ShoppingCart;
-            const amount =
-              tx.type === "sell" || tx.type === "fee"
-                ? -tx.total_amount
-                : tx.total_amount;
+            const amount = signedAmount(tx);
             return (
               <div
                 key={tx.id}
@@ -98,13 +116,13 @@ export function TransactionsList({ transactions }: TransactionsListProps) {
                   </div>
                   <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
                     <Badge
-                      className={`text-[10px] px-1.5 py-0 font-semibold border-0 ${cfg?.badge ?? ""}`}
+                      className={`text-[10px] px-1.5 py-0 font-semibold border-0 whitespace-nowrap ${cfg?.badge ?? ""}`}
                     >
                       {t(`transactions.${tx.type}`)}
                     </Badge>
                     {tx.quantity > 0 && (tx.type === "buy" || tx.type === "sell") && (
-                      <span className="text-[11px] text-muted-foreground tabular-nums">
-                        {tx.quantity} × {formatCurrency(tx.price_per_unit)}
+                      <span className="text-[11px] text-muted-foreground tabular-nums whitespace-nowrap">
+                        {formatQuantity(tx.quantity)} × {formatCurrency(tx.price_per_unit, tx.currency)}
                       </span>
                     )}
                     <span className="text-[11px] text-muted-foreground">
@@ -118,11 +136,11 @@ export function TransactionsList({ transactions }: TransactionsListProps) {
                       amount > 0 ? "text-success" : amount < 0 ? "text-destructive" : "text-muted-foreground"
                     }`}
                   >
-                    {formatCurrency(amount, undefined, true)}
+                    {formatCurrency(amount, tx.currency, true)}
                   </div>
                   {tx.realized_pnl != null && (
                     <div
-                      className={`text-[11px] tabular-nums ${
+                      className={`text-[11px] tabular-nums whitespace-nowrap ${
                         tx.realized_pnl > 0
                           ? "text-success"
                           : tx.realized_pnl < 0
@@ -130,7 +148,7 @@ export function TransactionsList({ transactions }: TransactionsListProps) {
                             : "text-muted-foreground"
                       }`}
                     >
-                      P&L {formatCurrency(tx.realized_pnl, undefined, true)}
+                      P&L {formatCurrency(tx.realized_pnl, tx.currency, true)}
                     </div>
                   )}
                 </div>
@@ -145,41 +163,38 @@ export function TransactionsList({ transactions }: TransactionsListProps) {
             <TableHeader>
               <TableRow>
                 <TableHead className="w-[100px]">{t("transactions.date")}</TableHead>
-                <TableHead>{t("transactions.type")}</TableHead>
+                <TableHead className="w-[90px]">{t("transactions.type")}</TableHead>
                 <TableHead>{t("portfolio.asset")}</TableHead>
-                <TableHead className="text-right">{t("transactions.quantity")}</TableHead>
-                <TableHead className="text-right">{t("transactions.pricePerUnit")}</TableHead>
-                <TableHead className="text-right">{t("transactions.feeLabel")}</TableHead>
-                <TableHead className="text-right">{t("transactions.totalAmount")}</TableHead>
-                <TableHead className="text-right">{t("transactions.realizedPnl")}</TableHead>
+                <TableHead className="w-[80px] text-right">{t("transactions.quantity")}</TableHead>
+                <TableHead className="w-[110px] text-right">{t("transactions.pricePerUnit")}</TableHead>
+                <TableHead className="w-[80px] text-right">{t("transactions.feeLabel")}</TableHead>
+                <TableHead className="w-[110px] text-right">{t("transactions.totalAmount")}</TableHead>
+                <TableHead className="w-[110px] text-right">{t("transactions.realizedPnl")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {displayed.map((tx) => {
                 const cfg = TYPE_CONFIG[tx.type as keyof typeof TYPE_CONFIG];
-                const amount =
-                  tx.type === "sell" || tx.type === "fee"
-                    ? -tx.total_amount
-                    : tx.total_amount;
+                const amount = signedAmount(tx);
                 return (
                   <TableRow key={tx.id}>
-                    <TableCell className="font-medium tabular-nums">
+                    <TableCell className="font-medium tabular-nums whitespace-nowrap">
                       {formatDate(tx.date)}
                     </TableCell>
                     <TableCell>
                       <Badge
-                        className={`text-[11px] font-semibold border-0 ${cfg?.badge ?? ""}`}
+                        className={`text-[11px] font-semibold border-0 whitespace-nowrap ${cfg?.badge ?? ""}`}
                       >
                         {t(`transactions.${tx.type}`)}
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1.5 min-w-0">
                         {tx.ticker && (
-                          <span className="font-semibold text-sm">{tx.ticker}</span>
+                          <span className="font-semibold text-sm whitespace-nowrap">{tx.ticker}</span>
                         )}
                         {tx.asset_name && (
-                          <span className="text-sm text-muted-foreground">
+                          <span className="text-sm text-muted-foreground truncate">
                             {tx.asset_name}
                           </span>
                         )}
@@ -188,16 +203,16 @@ export function TransactionsList({ transactions }: TransactionsListProps) {
                         )}
                       </div>
                     </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {tx.quantity > 0 ? tx.quantity : "—"}
+                    <TableCell className="text-right tabular-nums whitespace-nowrap">
+                      {tx.quantity > 0 ? formatQuantity(tx.quantity) : "—"}
                     </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {tx.price_per_unit > 0 ? formatCurrency(tx.price_per_unit) : "—"}
+                    <TableCell className="text-right tabular-nums whitespace-nowrap">
+                      {tx.price_per_unit > 0 ? formatCurrency(tx.price_per_unit, tx.currency) : "—"}
                     </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {tx.fee > 0 ? formatCurrency(tx.fee) : "—"}
+                    <TableCell className="text-right tabular-nums whitespace-nowrap">
+                      {tx.fee > 0 ? formatCurrency(tx.fee, tx.currency) : "—"}
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-right whitespace-nowrap">
                       <span
                         className={`tabular-nums font-medium ${
                           amount > 0
@@ -207,10 +222,10 @@ export function TransactionsList({ transactions }: TransactionsListProps) {
                               : "text-muted-foreground"
                         }`}
                       >
-                        {formatCurrency(amount, undefined, true)}
+                        {formatCurrency(amount, tx.currency, true)}
                       </span>
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-right whitespace-nowrap">
                       {tx.realized_pnl != null ? (
                         <span
                           className={`tabular-nums font-medium ${
@@ -221,7 +236,7 @@ export function TransactionsList({ transactions }: TransactionsListProps) {
                                 : "text-muted-foreground"
                           }`}
                         >
-                          {formatCurrency(tx.realized_pnl, undefined, true)}
+                          {formatCurrency(tx.realized_pnl, tx.currency, true)}
                         </span>
                       ) : (
                         <span className="text-muted-foreground">—</span>

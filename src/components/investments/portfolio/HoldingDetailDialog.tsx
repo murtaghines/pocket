@@ -30,6 +30,7 @@ import {
   Receipt,
 } from "lucide-react";
 import { useLocalization } from "@/hooks/useLocalization";
+import { formatQuantity } from "@/lib/displayFormat";
 import { useInvestmentTransactions } from "@/hooks/useInvestmentTransactions";
 import { usePortfolioRates } from "@/hooks/usePortfolioRates";
 import type { Holding } from "@/hooks/useHoldings";
@@ -305,7 +306,7 @@ export function HoldingDetailDialog({
                           </div>
                           {tx.quantity > 0 && (
                             <p className="text-[11px] text-muted-foreground tabular-nums mt-0.5">
-                              {tx.quantity} × {formatCurrency(tx.price_per_unit)}
+                              {formatQuantity(tx.quantity)} × {formatCurrency(tx.price_per_unit, tx.currency)}
                             </p>
                           )}
                         </div>
@@ -318,7 +319,7 @@ export function HoldingDetailDialog({
                                 : "text-muted-foreground"
                           }`}
                         >
-                          {formatCurrency(amount, undefined, true)}
+                          {formatCurrency(amount, tx.currency, true)}
                         </span>
                       </div>
                     );

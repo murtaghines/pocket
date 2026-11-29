@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./useAuth";
 
-export type InvestmentTxType = "buy" | "sell" | "dividend" | "fee";
+export type InvestmentTxType = "buy" | "sell" | "dividend" | "fee" | "deposit" | "withdrawal";
 
 export interface InvestmentTransaction {
   id: string;

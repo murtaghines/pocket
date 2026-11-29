@@ -159,3 +159,15 @@ export function buildDateTimePattern(order: DateOrder, locale: string, f: Displa
   const time = resolveTimeFormat(locale, f) === "12h" ? "h:mm a" : "HH:mm";
   return `${buildFullDatePattern(order, f)}, ${time}`;
 }
+
+/* ------------------------------ quantities ------------------------------ */
+
+export function formatQuantity(qty: number, locale?: string): string {
+  if (qty === 0) return "—";
+  if (Number.isInteger(qty)) return qty.toLocaleString(locale);
+  const decimals = qty < 1 ? 6 : qty < 100 ? 4 : 2;
+  return qty.toLocaleString(locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: decimals,
+  });
+}

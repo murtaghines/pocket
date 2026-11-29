@@ -237,13 +237,21 @@ export function useImports(domain?: AppDomain) {
 
   const deleteImport = useMutation({
     mutationFn: async (importId: string) => {
-      // First delete related transactions
+      // Delete related cashflow transactions
       const { error: txError } = await supabase
         .from('transactions')
         .delete()
         .eq('import_id', importId);
 
       if (txError) throw txError;
+
+      // Delete related investment transactions (INVESTING domain)
+      const { error: invTxError } = await supabase
+        .from('investment_transactions')
+        .delete()
+        .eq('import_id', importId);
+
+      if (invTxError) throw invTxError;
 
       // Then delete the import (import_rows cascade automatically)
       const { error } = await supabase
@@ -266,6 +274,8 @@ export function useImports(domain?: AppDomain) {
     onSuccess: async () => {
       queryClient.invalidateQueries({ queryKey: ['imports'] });
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      queryClient.invalidateQueries({ queryKey: ['investment-transactions'] });
+      queryClient.invalidateQueries({ queryKey: ['holdings'] });
       queryClient.invalidateQueries({ queryKey: ['month-transactions-inline'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard-period-series'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard-opening-balances'] });

@@ -29,6 +29,8 @@ import {
 import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { formatQuantity } from "@/lib/displayFormat";
+import { useLocalization } from "@/hooks/useLocalization";
 import { SheetPanel, SHEET_BUTTON } from "../SheetPanel";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -160,24 +162,7 @@ function TypeBadge({ type }: { type: string }) {
 }
 
 // ─── Number formatting ──────────────────────────────────────────────────────
-
-function formatAmount(amount: number, currency: string): string {
-  return new Intl.NumberFormat("es-AR", {
-    style: "currency",
-    currency: currency === "ARS" ? "ARS" : currency === "EUR" ? "EUR" : "USD",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(amount);
-}
-
-function formatQty(qty: number): string {
-  if (qty === 0) return "-";
-  if (Number.isInteger(qty)) return qty.toLocaleString("es-AR");
-  return qty.toLocaleString("es-AR", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 4,
-  });
-}
+// formatQuantity imported from displayFormat.ts; formatCurrency from useLocalization
 
 // ─── Component ──────────────────────────────────────────────────────────────
 
@@ -196,6 +181,7 @@ export function InvestmentPreviewDialog({
 }: InvestmentPreviewDialogProps) {
   const { t } = useTranslation("investments");
   const { t: tc } = useTranslation("common");
+  const { formatCurrency } = useLocalization();
   const [showAllTx, setShowAllTx] = useState(false);
 
   const transactions = previewData?.transactions || [];
@@ -621,7 +607,7 @@ function TransactionRow({
             </button>
           )}
           <span className="text-sm font-semibold tabular-nums text-foreground">
-            {formatAmount(total, tx.currency)}
+            {formatCurrency(total, tx.currency)}
           </span>
         </div>
       </div>
@@ -632,12 +618,12 @@ function TransactionRow({
         </span>
         {tx.quantity > 0 && (
           <span className="tabular-nums">
-            {formatQty(tx.quantity)} × {formatAmount(tx.price_per_unit, tx.currency)}
+            {formatQuantity(tx.quantity)} × {formatCurrency(tx.price_per_unit, tx.currency)}
           </span>
         )}
         {tx.fee > 0 && (
           <span className="tabular-nums">
-            fee {formatAmount(tx.fee, tx.currency)}
+            fee {formatCurrency(tx.fee, tx.currency)}
           </span>
         )}
       </div>
@@ -690,10 +676,10 @@ function PositionRow({
         )}
         <div className="text-right">
           <div className="text-sm font-semibold tabular-nums text-foreground">
-            {formatAmount(pos.current_value, pos.currency)}
+            {formatCurrency(pos.current_value, pos.currency)}
           </div>
           <div className="text-[11px] text-muted-foreground tabular-nums">
-            {formatQty(pos.quantity)} × {formatAmount(pos.current_price, pos.currency)}
+            {formatQuantity(pos.quantity)} × {formatCurrency(pos.current_price, pos.currency)}
           </div>
         </div>
       </div>
@@ -773,7 +759,7 @@ function HoldingsImpact({
               <span className="font-semibold text-foreground">{ticker}</span>
               {hasBuy && (
                 <span className="text-success">
-                  +{formatQty(info.total > 0 ? info.total : 0)}
+                  +{formatQuantity(info.total > 0 ? info.total : 0)}
                 </span>
               )}
               {hasSell && <span className="text-destructive">{t("transactions.sell").toLowerCase()}</span>}
