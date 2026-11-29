@@ -296,7 +296,7 @@ Each element represents a buy, sell, dividend, fee, deposit, or withdrawal:
 
 ### Revolut Trading
 - Types: "CASH TOP-UP" → deposit, "CASH WITHDRAWAL" → withdrawal, "BUY - MARKET"/"BUY - LIMIT" → buy, "SELL - MARKET"/"SELL - LIMIT" → sell, "DIVIDEND" → dividend, "Spinoff" → buy (price 0)
-- FX Rate column = EUR-to-base conversion rate. Extract as exchange_rates
+- FX Rate column = EUR-to-base conversion rate. Include in each transaction's exchange_rates as {"fx_rate": <value>}, e.g. exchange_rates: {"fx_rate": 1.1787}. Also add to global exchange_rates array
 - Multi-currency (USD + EUR) in single file — keep original currency per row
 
 ### Revolut Crypto
@@ -611,7 +611,7 @@ serve(async (req) => {
       from: (r.from || 'USD').toUpperCase(),
       to: (r.to || 'ARS').toUpperCase(),
       rate: Math.abs(Number(r.rate) || 0),
-      rate_type: ['mep', 'ccl', 'official', 'custom'].includes(r.rate_type) ? r.rate_type : 'official',
+      rate_type: ['mep', 'ccl', 'official', 'spot', 'custom'].includes(r.rate_type) ? r.rate_type : 'spot',
       date: r.date || new Date().toISOString().slice(0, 10),
     })).filter((r: any) => r.rate > 0);
 
@@ -770,7 +770,12 @@ async function handleSmartConfirm(
         price_per_unit: tx.price_per_unit,
         fee: tx.fee,
         currency: tx.currency,
-        exchange_rate: tx.exchange_rates?.usd_mep || tx.exchange_rates?.usd_official || null,
+        exchange_rate: tx.exchange_rates?.usd_mep
+          || tx.exchange_rates?.usd_official
+          || tx.exchange_rates?.fx_rate
+          || (tx.exchange_rates && typeof tx.exchange_rates === 'object'
+              ? (Object.values(tx.exchange_rates)[0] as number) ?? null
+              : null),
         notes: tx.description,
         date: tx.date,
       });
