@@ -107,6 +107,8 @@ export function useMonthlyInvestmentUpload() {
     }
   };
 
+  const AUTO_BUCKET = "__auto__";
+
   const addFilesForMonth = useCallback((files: File[], targetMonth: Date): PendingFile[] => {
     if (!navigator.onLine) {
       toast({
@@ -129,6 +131,31 @@ export function useMonthlyInvestmentUpload() {
     setPendingFilesByMonth((prev) => ({
       ...prev,
       [monthKey]: [...(prev[monthKey] || []), ...newFiles],
+    }));
+    return newFiles;
+  }, [toast, t]);
+
+  const addFiles = useCallback((files: File[]): PendingFile[] => {
+    if (!navigator.onLine) {
+      toast({
+        title: t('error.noConnection'),
+        description: t('error.noConnectionDescription'),
+        variant: "destructive",
+      });
+      return [];
+    }
+
+    const newFiles: PendingFile[] = files.map((file) => ({
+      id: Math.random().toString(36).substr(2, 9),
+      name: file.name,
+      size: file.size,
+      file,
+      status: "pending" as const,
+    }));
+
+    setPendingFilesByMonth((prev) => ({
+      ...prev,
+      [AUTO_BUCKET]: [...(prev[AUTO_BUCKET] || []), ...newFiles],
     }));
     return newFiles;
   }, [toast, t]);
@@ -413,6 +440,189 @@ export function useMonthlyInvestmentUpload() {
     }
   }, [user, pendingFilesByMonth, toast, queryClient, t]);
 
+  const processFiles = useCallback(async (filesOverride?: PendingFile[], accountId?: string) => {
+    if (!user) {
+      toast({ title: t('error.genericError'), description: t('error.notSignedIn'), variant: "destructive" });
+      return;
+    }
+    if (!navigator.onLine) {
+      toast({ title: t('error.noConnection'), description: t('error.noConnectionDescription'), variant: "destructive" });
+      return;
+    }
+
+    const pendingFiles = filesOverride ?? (pendingFilesByMonth[AUTO_BUCKET] || []).filter(
+      (f) => f.status === "pending"
+    );
+    if (pendingFiles.length === 0) return;
+
+    const patch = (fileId: string, changes: Partial<PendingFile>) => {
+      setPendingFilesByMonth((prev) => ({
+        ...prev,
+        [AUTO_BUCKET]: (prev[AUTO_BUCKET] || []).map((f) =>
+          f.id === fileId ? { ...f, ...changes } : f
+        ),
+      }));
+    };
+
+    for (const uploadFile of pendingFiles) {
+      const isCancelled = () => cancelledIdsRef.current.has(uploadFile.id);
+      let uploadedStoragePath: string | null = null;
+
+      patch(uploadFile.id, {
+        status: "processing",
+        progressLabel: t('progress.readingFile'),
+        progressPercent: 5,
+        startedAt: Date.now(),
+      });
+
+      try {
+        const fileContent = await extractFileContent(uploadFile.file);
+        if (isCancelled()) return;
+        if (!fileContent.trim()) throw new Error(t('error.fileEmpty'));
+
+        patch(uploadFile.id, { progressLabel: t('progress.checkingDuplicates'), progressPercent: 18 });
+
+        const encoder = new TextEncoder();
+        const hashBuffer = await crypto.subtle.digest('SHA-256', encoder.encode(fileContent));
+        const fileHash = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+
+        const { data: existingImport } = await supabase
+          .from('imports')
+          .select('id, file_name, transactions_count')
+          .eq('user_id', user.id)
+          .eq('file_hash_sha256', fileHash)
+          .eq('status', 'NORMALIZED')
+          .maybeSingle();
+
+        if (existingImport) {
+          toast({
+            title: t('error.duplicateFile'),
+            description: t('error.duplicateInvestmentDescription', { fileName: existingImport.file_name, count: existingImport.transactions_count || 0 }),
+            variant: "destructive",
+          });
+          patch(uploadFile.id, { status: "error", error: t('error.duplicateFile') });
+          continue;
+        }
+
+        if (isCancelled()) return;
+        patch(uploadFile.id, { progressLabel: t('progress.uploading'), progressPercent: 28 });
+
+        const filePath = `${user.id}/investments/${Date.now()}_${uploadFile.name}`;
+        const { error: uploadError } = await supabase.storage.from("financial-files").upload(filePath, uploadFile.file);
+        if (uploadError) throw new Error(t('error.couldNotProcess'));
+        uploadedStoragePath = filePath;
+
+        if (isCancelled()) return;
+        patch(uploadFile.id, { progressLabel: t('progress.readingWithAi'), progressPercent: 38 });
+
+        const contentSize = fileContent.length;
+        const speedFactor = contentSize < 3000 ? 0.7 : contentSize < 10000 ? 0.45 : 0.3;
+        const aiRampStart = Date.now();
+        const aiRamp = setInterval(() => {
+          const elapsed = (Date.now() - aiRampStart) / 1000;
+          const pct = Math.min(88, 38 + 18 * Math.log(1 + elapsed * speedFactor));
+          const labels = [
+            t('progress.readingWithAi'),
+            t('progress.categorizing'),
+            t('progress.crossChecking'),
+            t('progress.almostDone'),
+          ];
+          const labelIdx = Math.min(labels.length - 1, Math.floor(elapsed / 12));
+          patch(uploadFile.id, { progressLabel: labels[labelIdx], progressPercent: pct });
+        }, 1200);
+
+        const { data: importRecord, error: insertError } = await supabase
+          .from("imports")
+          .insert({
+            user_id: user.id,
+            file_name: uploadFile.name,
+            file_storage_url: filePath,
+            file_mime: uploadFile.file.type || "application/octet-stream",
+            file_size: uploadFile.size,
+            file_hash_sha256: fileHash,
+            status: "UPLOADED",
+            domain: "INVESTING",
+            source_type: "BROKER",
+            account_id: accountId || null,
+          })
+          .select()
+          .single();
+
+        if (insertError) { clearInterval(aiRamp); throw insertError; }
+
+        let responseData: any;
+        let previewError: any;
+
+        try {
+          const result = await supabase.functions.invoke("process-investment-file", {
+            body: { fileContent, importId: importRecord.id, userId: user.id, previewOnly: true },
+          });
+          responseData = result.data;
+          previewError = result.error;
+        } finally {
+          clearInterval(aiRamp);
+        }
+
+        if (isCancelled()) return;
+
+        if (previewError) {
+          patch(uploadFile.id, { progressLabel: t('progress.verifying'), progressPercent: 90 });
+          const recovered = await pollForInvestmentImportSuccess(user.id, fileHash);
+          if (recovered) {
+            patch(uploadFile.id, {
+              status: "completed",
+              transactionsCount: recovered.transactionsCount,
+              progressLabel: t('progress.done', { count: recovered.transactionsCount }),
+              progressPercent: 100,
+            });
+            toast({ title: t('toast.investmentsSaved'), description: t('toast.smartImportTx', { count: recovered.transactionsCount }) });
+            queryClient.invalidateQueries({ queryKey: ["investments"] });
+            queryClient.invalidateQueries({ queryKey: ["imports"] });
+            queryClient.invalidateQueries({ queryKey: ["investment-transactions"] });
+            queryClient.invalidateQueries({ queryKey: ["holdings"] });
+            queryClient.invalidateQueries({ queryKey: ["portfolio-summary"] });
+            continue;
+          }
+          throw previewError;
+        }
+
+        const smartData: SmartImportPreview = responseData.data || { transactions: [], exchangeRates: [], positions: [] };
+        const smartStats: SmartImportStats = responseData.stats || null;
+        setPreviewData(smartData);
+        setPreviewStats(smartStats);
+        setPendingImportId(importRecord.id);
+        setSaveExchangeRates(true);
+        setShowPreview(true);
+
+        const totalCount = (smartData.transactions?.length || 0) + (smartData.positions?.length || 0);
+        patch(uploadFile.id, {
+          status: "completed",
+          transactionsCount: totalCount,
+          progressLabel: t('progress.done', { count: totalCount }),
+          progressPercent: 100,
+        });
+
+      } catch (error: any) {
+        if (isCancelled()) return;
+        console.error("Error processing investment file:", error);
+        patch(uploadFile.id, { status: "error", error: error.message || t('error.couldNotProcess') });
+        toast({ title: t('error.processingError'), description: error.message || t('error.couldNotProcess'), variant: "destructive" });
+
+        if (uploadedStoragePath) {
+          try {
+            const { count } = await supabase
+              .from("imports")
+              .select("id", { count: "exact", head: true })
+              .eq("file_storage_url", uploadedStoragePath);
+            if (!count) await supabase.storage.from("financial-files").remove([uploadedStoragePath]);
+          } catch { /* best effort */ }
+        }
+      } finally {
+        cancelledIdsRef.current.delete(uploadFile.id);
+      }
+    }
+  }, [user, pendingFilesByMonth, toast, queryClient, t]);
+
   const isProcessingMonth = useCallback((monthKey: string): boolean => {
     return (pendingFilesByMonth[monthKey] || []).some((f) => f.status === "processing");
   }, [pendingFilesByMonth]);
@@ -465,9 +675,24 @@ export function useMonthlyInvestmentUpload() {
         parts.push(t('toast.smartImportRates', { count: stats.ratesSaved }));
       }
 
+      const monthDist: Record<string, number> = {};
+      for (const tx of previewData.transactions) {
+        const m = tx.date?.substring(0, 7) || "unknown";
+        monthDist[m] = (monthDist[m] || 0) + 1;
+      }
+      const sortedMonths = Object.entries(monthDist).sort(([a], [b]) => a.localeCompare(b));
+      if (sortedMonths.length > 1) {
+        const breakdown = sortedMonths.map(([m, count]) => {
+          const [y, mo] = m.split("-").map(Number);
+          const label = new Intl.DateTimeFormat("default", { month: "short", year: "numeric" }).format(new Date(y, mo - 1));
+          return `${label} (${count})`;
+        }).join(", ");
+        parts.push(t('toast.distributedAcross', { breakdown }));
+      }
+
       toast({
         title: t('toast.investmentsSaved'),
-        description: parts.join(", ") || t('toast.movementsSaved', { count: 0 }),
+        description: parts.join(". ") || t('toast.movementsSaved', { count: 0 }),
       });
 
       queryClient.invalidateQueries({ queryKey: ["investments"] });
@@ -475,6 +700,7 @@ export function useMonthlyInvestmentUpload() {
       queryClient.invalidateQueries({ queryKey: ["investment-transactions"] });
       queryClient.invalidateQueries({ queryKey: ["holdings"] });
       queryClient.invalidateQueries({ queryKey: ["portfolio-summary"] });
+      queryClient.invalidateQueries({ queryKey: ["investment-months"] });
 
       setShowPreview(false);
       setPreviewData(null);
@@ -606,9 +832,11 @@ export function useMonthlyInvestmentUpload() {
   return {
     pendingFilesByMonth,
     addFilesForMonth,
+    addFiles,
     removeFileFromMonth,
     cancelFile,
     processFilesForMonth,
+    processFiles,
     isProcessingMonth,
     getPendingCountForMonth,
     isProcessingAny,

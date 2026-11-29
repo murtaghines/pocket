@@ -177,6 +177,13 @@
     "noData": "Sin datos para exportar",
     "exported": "Exportación descargada"
   },
+  "filters": {
+    "allAccounts": "Todas",
+    "allTime": "Todo el periodo"
+  },
+  "toast": {
+    "distributedAcross": "Distribuido: {{breakdown}}"
+  },
   "upload": {
     "title": "Subir Extracto de Inversiones",
     "description": "Sube el extracto de tu cuenta de inversiones para rastrear tu portafolio"

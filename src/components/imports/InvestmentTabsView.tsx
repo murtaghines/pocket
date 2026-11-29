@@ -37,7 +37,9 @@ export function InvestmentTabsView({ activeMonth, onMonthChange }: InvestmentTab
   const {
     pendingFilesByMonth,
     addFilesForMonth,
+    addFiles,
     processFilesForMonth,
+    processFiles,
     isProcessingMonth,
     getPendingCountForMonth,
     cancelFile,
@@ -144,9 +146,8 @@ export function InvestmentTabsView({ activeMonth, onMonthChange }: InvestmentTab
   // then addFilesForMonth + processFilesForMonth run with the confirmed accountId.
   const [accountDialogOpen, setAccountDialogOpen] = useState(false);
   const [pendingRawFiles, setPendingRawFiles] = useState<File[]>([]);
-  const [pendingUploadDate, setPendingUploadDate] = useState<Date | null>(null);
 
-  const handleFilesPicked = (files: FileList | null, monthDate: Date) => {
+  const handleFilesPicked = (files: FileList | null, _monthDate?: Date) => {
     if (!files) return;
     const valid: File[] = [];
     for (const f of Array.from(files)) {
@@ -156,25 +157,22 @@ export function InvestmentTabsView({ activeMonth, onMonthChange }: InvestmentTab
     }
     if (valid.length) {
       setPendingRawFiles(valid);
-      setPendingUploadDate(monthDate);
       setAccountDialogOpen(true);
     }
   };
 
   const handleAccountConfirm = (accountId: string) => {
     setAccountDialogOpen(false);
-    if (!pendingUploadDate || !pendingRawFiles.length) return;
-    const added = addFilesForMonth(pendingRawFiles, pendingUploadDate);
-    processFilesForMonth(pendingUploadDate, added, accountId);
+    if (!pendingRawFiles.length) return;
+    const added = addFiles(pendingRawFiles);
+    processFiles(added, accountId);
     setPendingRawFiles([]);
-    setPendingUploadDate(null);
   };
 
   const handleAccountDialogClose = (open: boolean) => {
     setAccountDialogOpen(open);
     if (!open) {
       setPendingRawFiles([]);
-      setPendingUploadDate(null);
     }
   };
 
@@ -197,8 +195,8 @@ export function InvestmentTabsView({ activeMonth, onMonthChange }: InvestmentTab
         className="hidden"
         accept=".xlsx,.csv,.pdf"
         onChange={(e) => {
-          if (e.target.files && activeSlot) {
-            handleFilesPicked(e.target.files, activeSlot.date);
+          if (e.target.files) {
+            handleFilesPicked(e.target.files);
           }
           e.target.value = "";
         }}

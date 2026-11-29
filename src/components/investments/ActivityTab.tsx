@@ -11,10 +11,18 @@ import { TransactionsList } from "./TransactionsList";
 import { RecordTransactionDialog } from "./RecordTransactionDialog";
 import { computeByAccount, computeByAsset, computeMonthlyHistory } from "@/lib/investmentAggregates";
 
-export function ActivityTab() {
+interface ActivityTabProps {
+  accountId?: string | null;
+  monthKey?: string | null;
+}
+
+export function ActivityTab({ accountId, monthKey }: ActivityTabProps) {
   const { t } = useTranslation("investments");
   const { t: tc } = useTranslation("common");
-  const { transactions, isLoading } = useInvestmentTransactions();
+  const { transactions, isLoading } = useInvestmentTransactions({
+    accountId: accountId || undefined,
+    monthKey: monthKey || undefined,
+  });
   const { getInvestmentAccounts } = useAccounts();
   const investmentAccounts = getInvestmentAccounts();
   const [showRecord, setShowRecord] = useState(false);

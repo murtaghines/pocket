@@ -18,9 +18,13 @@ import { PositionHighlightsCard } from "./PositionHighlightsCard";
 import { AddHoldingDialog } from "./AddHoldingDialog";
 import { PORTFOLIO_GRID } from "./portfolioGridLayout";
 
-export function PortfolioTab() {
+interface PortfolioTabProps {
+  accountId?: string | null;
+}
+
+export function PortfolioTab({ accountId }: PortfolioTabProps) {
   const { t } = useTranslation("investments");
-  const { holdings, summary, isLoading, hasHoldings, isMultiCurrency, displayCurrency, pnlPercent } = useHoldings();
+  const { holdings, summary, isLoading, hasHoldings, isMultiCurrency, displayCurrency, pnlPercent } = useHoldings(accountId);
   const { insights } = useInvestmentInsights();
   const { highlights } = usePortfolioHighlights(holdings, summary, insights);
   const [addOpen, setAddOpen] = useState(false);

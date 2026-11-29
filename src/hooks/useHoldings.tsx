@@ -79,21 +79,27 @@ const EMPTY_SUMMARY: PortfolioSummary = {
   topHoldings: [],
 };
 
-export function useHoldings() {
+export function useHoldings(accountId?: string | null) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const { baseCurrency } = useLocalization();
+  const effectiveAccountId = accountId || undefined;
 
   const { data: holdings = [], isLoading: isLoadingHoldings } = useQuery({
-    queryKey: ["holdings", user?.id],
+    queryKey: ["holdings", user?.id, effectiveAccountId],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from("holdings")
         .select("*")
         .eq("user_id", user!.id)
         .eq("is_closed", false)
         .order("current_value", { ascending: false });
 
+      if (effectiveAccountId) {
+        query = query.eq("account_id", effectiveAccountId);
+      }
+
+      const { data, error } = await query;
       if (error) throw error;
       return data as Holding[];
     },
@@ -104,9 +110,13 @@ export function useHoldings() {
     new Set(holdings.map((h) => h.currency)).size > 1;
 
   const { data: summary = EMPTY_SUMMARY, isLoading: isLoadingSummary } = useQuery({
-    queryKey: ["portfolio-summary", user?.id, baseCurrency, isMultiCurrency],
+    queryKey: ["portfolio-summary", user?.id, baseCurrency, isMultiCurrency, effectiveAccountId],
     queryFn: async () => {
-      // Use multi-currency RPC when holdings span currencies
+      // When filtering by account, compute summary client-side from filtered holdings
+      if (effectiveAccountId) {
+        return computeSummaryFromHoldings(holdings);
+      }
+
       if (isMultiCurrency) {
         const { data, error } = await supabase.rpc("get_portfolio_summary_multicurrency", {
           p_user_id: user!.id,
@@ -114,7 +124,6 @@ export function useHoldings() {
           p_rate_type: "official",
         });
         if (error) {
-          // Fall back to basic RPC if multicurrency one isn't deployed yet
           console.warn("Multicurrency RPC not available, falling back:", error.message);
           return fetchBasicSummary();
         }
@@ -124,9 +133,53 @@ export function useHoldings() {
 
       return fetchBasicSummary();
     },
-    enabled: !!user,
+    enabled: !!user && (!effectiveAccountId || holdings.length > 0 || !isLoadingHoldings),
     staleTime: 30_000,
   });
+
+  function computeSummaryFromHoldings(h: Holding[]): PortfolioSummary {
+    const totalValue = h.reduce((s, x) => s + x.current_value, 0);
+    const totalCostBasis = h.reduce((s, x) => s + x.cost_basis, 0);
+    const byAssetClass: Record<string, AssetClassBreakdown> = {};
+    const byAccount: Record<string, AccountBreakdown> = {};
+    for (const x of h) {
+      const ac = byAssetClass[x.asset_class] ?? { value: 0, costBasis: 0, pnl: 0, count: 0 };
+      ac.value += x.current_value;
+      ac.costBasis += x.cost_basis;
+      ac.pnl += x.unrealized_pnl;
+      ac.count += 1;
+      byAssetClass[x.asset_class] = ac;
+
+      if (x.account_id) {
+        const ab = byAccount[x.account_id] ?? { accountId: x.account_id, value: 0, costBasis: 0, pnl: 0, count: 0 };
+        ab.value += x.current_value;
+        ab.costBasis += x.cost_basis;
+        ab.pnl += x.unrealized_pnl;
+        ab.count += 1;
+        byAccount[x.account_id] = ab;
+      }
+    }
+    return {
+      totalValue,
+      totalCostBasis,
+      totalPnl: totalValue - totalCostBasis,
+      holdingsCount: h.length,
+      byAssetClass,
+      byAccount,
+      topHoldings: h.slice(0, 10).map((x) => ({
+        id: x.id,
+        assetName: x.asset_name,
+        ticker: x.ticker,
+        assetClass: x.asset_class,
+        currency: x.currency,
+        currentValue: x.current_value,
+        costBasis: x.cost_basis,
+        pnl: x.unrealized_pnl,
+        pnlPercent: x.cost_basis > 0 ? (x.unrealized_pnl / x.cost_basis) * 100 : 0,
+        weight: totalValue > 0 ? (x.current_value / totalValue) * 100 : 0,
+      })),
+    };
+  }
 
   async function fetchBasicSummary(): Promise<PortfolioSummary> {
     const { data, error } = await supabase.rpc("get_portfolio_summary", {

@@ -27,8 +27,35 @@ export interface InvestmentTransaction {
 
 export interface UseInvestmentTransactionsOptions {
   holdingId?: string;
+  accountId?: string;
   importIds?: string[];
   monthKey?: string;
+}
+
+export function useInvestmentMonths(accountId?: string) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["investment-months", user?.id, accountId],
+    queryFn: async () => {
+      let query = supabase
+        .from("investment_transactions")
+        .select("date")
+        .eq("user_id", user!.id)
+        .order("date", { ascending: false });
+
+      if (accountId) {
+        query = query.eq("account_id", accountId);
+      }
+
+      const { data, error } = await query;
+      if (error) throw error;
+      const months = new Set(
+        (data || []).map((r) => r.date?.substring(0, 7)).filter(Boolean),
+      );
+      return [...months].sort().reverse();
+    },
+    enabled: !!user,
+  });
 }
 
 export function useInvestmentTransactions(opts?: UseInvestmentTransactionsOptions | string) {
@@ -36,11 +63,12 @@ export function useInvestmentTransactions(opts?: UseInvestmentTransactionsOption
   const queryClient = useQueryClient();
 
   const holdingId = typeof opts === "string" ? opts : opts?.holdingId;
+  const accountId = typeof opts === "string" ? undefined : opts?.accountId;
   const importIds = typeof opts === "string" ? undefined : opts?.importIds;
   const monthKey = typeof opts === "string" ? undefined : opts?.monthKey;
 
   const { data: transactions = [], isLoading } = useQuery({
-    queryKey: ["investment-transactions", user?.id, holdingId, importIds, monthKey],
+    queryKey: ["investment-transactions", user?.id, holdingId, accountId, importIds, monthKey],
     queryFn: async () => {
       let query = supabase
         .from("investment_transactions")
@@ -50,6 +78,10 @@ export function useInvestmentTransactions(opts?: UseInvestmentTransactionsOption
 
       if (holdingId) {
         query = query.eq("holding_id", holdingId);
+      }
+
+      if (accountId) {
+        query = query.eq("account_id", accountId);
       }
 
       if (importIds && importIds.length > 0) {

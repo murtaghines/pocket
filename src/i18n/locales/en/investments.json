@@ -178,6 +178,13 @@
     "noData": "No data to export",
     "exported": "Export downloaded"
   },
+  "filters": {
+    "allAccounts": "All",
+    "allTime": "All time"
+  },
+  "toast": {
+    "distributedAcross": "Distributed: {{breakdown}}"
+  },
   "upload": {
     "title": "Upload Investment Statement",
     "description": "Upload your investment account statement to track your portfolio"

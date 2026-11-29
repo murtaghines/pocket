@@ -17,7 +17,7 @@ export interface MonthWorkspaceProps {
   monthDate: Date;
   imports: Import[];
   investmentAccounts: Account[];
-  onPickFiles: (files: FileList | null, monthDate: Date) => void;
+  onPickFiles: (files: FileList | null, monthDate?: Date) => void;
   deleteImport: (id: string) => void;
   isDeleting: boolean;
   isProcessing: boolean;
