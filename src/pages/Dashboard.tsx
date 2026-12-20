@@ -1,7 +1,6 @@
 import { useSearchParams } from "react-router-dom";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { DashboardFooter } from "@/components/layout/DashboardFooter";
-import { DashboardGreeting } from "@/components/dashboard/DashboardGreeting";
 import { BalanceBand } from "@/components/layout/BalanceBand";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
@@ -24,11 +23,6 @@ export default function Dashboard() {
 
   return (
     <DashboardLayout>
-      {/* Mobile: keep the old greeting/controls */}
-      <div className="md:hidden px-3 pt-2">
-        <DashboardGreeting />
-      </div>
-
       {/* Single wrapper so BalanceBand's sticky has room to travel over all content */}
       <div className="relative z-20">
         <BalanceBand />

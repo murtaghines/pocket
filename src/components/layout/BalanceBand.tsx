@@ -2,7 +2,7 @@ import { useMemo, useState, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, Eye } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronDown, Eye, Check } from "lucide-react";
 import { useMonthSelection } from "@/hooks/useMonthSelection";
 import { usePeriodSelection } from "@/hooks/usePeriodSelection";
 import { useLocalization } from "@/hooks/useLocalization";
@@ -15,6 +15,12 @@ import { formatPeriodLabel, periodRangeOf } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { isSavingsType } from "@/lib/accountTypes";
 import { useDashboardDefaultTab, resolveDashboardTab, withDashboardTab } from "@/hooks/useDashboardTab";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 type PeriodKey = "month" | "week" | "year";
 
@@ -205,91 +211,188 @@ export function BalanceBand() {
     </div>
   );
 
+  const periodLabels: Record<PeriodKey, string> = {
+    month: t("band.period.month"),
+    week: t("band.period.week"),
+    year: t("band.period.year"),
+  };
+
+  const activePeriodLabel = tab !== "history" ? periodLabels[tab as PeriodKey] : "";
+
   return (
-    <div
-      ref={bandRef}
-      className={cn(
-        "hidden md:block px-[34px] sticky top-0 z-40 pt-[24px] transition-all duration-300 ease-in-out",
-        collapsed ? "pb-[10px] bg-primary" : "pb-[78px]",
-      )}
-    >
-      <div className="flex items-start justify-between">
-        <div className="min-w-0">
-          {/* Label row — always visible; inline amount joins when collapsed */}
-          <div className="flex items-center gap-[10px] h-[27px]">
-            <span
-              className={cn(
-                "font-sans text-[13px] font-medium whitespace-nowrap transition-colors duration-300",
-                collapsed ? "text-white/60" : "text-white/80",
-              )}
-            >
-              {t("band.totalBalance", { defaultValue: "Total balance" })}
-            </span>
-
-            {/* Account count — fades when collapsed */}
-            <span
-              className={cn(
-                "font-sans text-[13px] font-medium text-white/80 whitespace-nowrap transition-all duration-300 overflow-hidden",
-                collapsed ? "opacity-0 max-w-0" : "opacity-100 max-w-[200px]",
-              )}
-            >
-              {accountCount > 0
-                ? `· ${accountCount} ${t("band.accounts", { defaultValue: "accounts", count: accountCount })}`
-                : ""}
-            </span>
-
-            <span
-              className={cn(
-                "shrink-0 transition-all duration-300 overflow-hidden",
-                collapsed ? "w-0 opacity-0" : "w-[14px] opacity-100",
-              )}
-            >
-              <Eye className="w-[14px] h-[14px] text-white/70 cursor-pointer" strokeWidth={1.9} />
-            </span>
-
-            {/* Inline amount — slides in when collapsed */}
-            <span
-              className={cn(
-                "font-heading font-semibold text-[16px] text-white tabular-nums whitespace-nowrap transition-all duration-300 overflow-hidden",
-                collapsed ? "opacity-100 max-w-[300px]" : "opacity-0 max-w-0",
-              )}
-            >
-              {totalBalance != null ? formatCurrency(totalBalance) : "–"}
-            </span>
-          </div>
-
-          {/* Large amount — collapses smoothly */}
-          <div
-            className={cn(
-              "overflow-hidden transition-all duration-300",
-              collapsed ? "max-h-0 opacity-0 mt-0" : "max-h-[34px] opacity-100 mt-[5px]",
-            )}
-          >
-            <p className="font-heading font-semibold text-[26px] text-white leading-none tabular-nums whitespace-nowrap">
-              {totalBalance != null ? formatCurrency(totalBalance) : "–"}
-            </p>
-          </div>
-
-          {/* Opening balance — collapses smoothly */}
-          <div
-            className={cn(
-              "overflow-hidden transition-all duration-300",
-              collapsed ? "max-h-0 opacity-0 mt-0" : "max-h-[22px] opacity-100 mt-[10px]",
-            )}
-          >
-            <p className="font-sans text-[13.5px] text-white/80">
-              {t("band.openingBalance", { defaultValue: "Opening balance" })}{" "}
-              <span className="font-semibold text-white tabular-nums">
-                {openingBalance != null ? formatCurrency(openingBalance) : "–"}
+    <>
+      {/* ======= MOBILE BAND (< md) ======= */}
+      <div className="md:hidden bg-primary px-[18px] pb-[20px]">
+        {/* Period row: navigator + granularity dropdown */}
+        <div className="flex items-center gap-[8px] mb-[18px]">
+          {/* Period navigator */}
+          {periodNav && (
+            <div className="flex-1 min-w-0 flex items-center bg-white/[0.16] rounded-[12px] p-[3px]">
+              <button
+                type="button"
+                onClick={periodNav.onPrev}
+                disabled={!periodNav.hasPrev}
+                aria-label={t("band.periodPicker")}
+                className="w-[34px] h-[32px] rounded-[9px] flex items-center justify-center flex-none disabled:opacity-30"
+              >
+                <ChevronLeft className="w-[15px] h-[15px] text-white" strokeWidth={2.3} />
+              </button>
+              <span
+                aria-live="polite"
+                className="flex-1 min-w-0 text-center font-heading text-[13px] font-semibold text-white capitalize whitespace-nowrap overflow-hidden text-ellipsis"
+              >
+                {periodNav.label}
               </span>
-              {" · "}
-              {transactionCount ?? 0} {t("band.movements", { defaultValue: "movements" })}
+              <button
+                type="button"
+                onClick={periodNav.onNext}
+                disabled={!periodNav.hasNext}
+                aria-label={t("band.periodPicker")}
+                className="w-[34px] h-[32px] rounded-[9px] flex items-center justify-center flex-none disabled:text-white/40"
+              >
+                <ChevronRight className="w-[15px] h-[15px] text-white" strokeWidth={2.3} />
+              </button>
+            </div>
+          )}
+
+          {/* Granularity dropdown */}
+          {tab !== "history" && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-haspopup="listbox"
+                  aria-label={t("band.periodPicker")}
+                  className="flex-none h-[38px] px-[13px] bg-white/[0.16] rounded-[12px] flex items-center gap-[6px] text-[13px] font-semibold text-white whitespace-nowrap border-0 cursor-pointer capitalize"
+                >
+                  {activePeriodLabel}
+                  <ChevronDown className="w-[13px] h-[13px] text-white transition-transform" strokeWidth={2.4} />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-[150px] rounded-[14px] p-[5px]">
+                {(["month", "week", "year"] as PeriodKey[]).map((p) => (
+                  <DropdownMenuItem
+                    key={p}
+                    onClick={() => handlePeriodChange(p)}
+                    className={cn(
+                      "h-[40px] text-[14px] rounded-[10px] flex items-center justify-between capitalize cursor-pointer",
+                      tab === p && "bg-[#EFF4FF] text-primary font-medium",
+                    )}
+                  >
+                    {periodLabels[p]}
+                    {tab === p && <Check className="w-[15px] h-[15px] text-primary" strokeWidth={2.4} />}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </div>
+
+        {/* Total balance label + eye */}
+        <span className="flex items-center gap-[7px] text-[12px] font-medium text-white/[0.78] whitespace-nowrap mb-[6px]">
+          {t("band.totalBalance")}
+          <button type="button" aria-label="Toggle" className="border-0 p-0 bg-transparent flex cursor-pointer">
+            <Eye className="w-[14px] h-[14px] text-white/80" strokeWidth={1.9} />
+          </button>
+        </span>
+
+        {/* Balance row: total + opening */}
+        <div className="flex items-end justify-between gap-[10px]">
+          <p className="font-heading font-semibold text-[26px] text-white leading-none tabular-nums whitespace-nowrap m-0">
+            {totalBalance != null ? formatCurrency(totalBalance) : "–"}
+          </p>
+          <div className="text-right flex-none">
+            <p className="text-[12px] font-medium text-white/[0.78] m-0">
+              {t("band.initialBalance")}
+            </p>
+            <p className="mt-[4px] text-[15px] font-semibold text-white tabular-nums whitespace-nowrap m-0">
+              {openingBalance != null ? formatCurrency(openingBalance) : "–"}
             </p>
           </div>
         </div>
-
-        {selectors}
       </div>
-    </div>
+
+      {/* ======= DESKTOP BAND (md+) ======= */}
+      <div
+        ref={bandRef}
+        className={cn(
+          "hidden md:block px-[34px] sticky top-0 z-40 pt-[24px] transition-all duration-300 ease-in-out",
+          collapsed ? "pb-[10px] bg-primary" : "pb-[78px]",
+        )}
+      >
+        <div className="flex items-start justify-between">
+          <div className="min-w-0">
+            <div className="flex items-center gap-[10px] h-[27px]">
+              <span
+                className={cn(
+                  "font-sans text-[13px] font-medium whitespace-nowrap transition-colors duration-300",
+                  collapsed ? "text-white/60" : "text-white/80",
+                )}
+              >
+                {t("band.totalBalance", { defaultValue: "Total balance" })}
+              </span>
+
+              <span
+                className={cn(
+                  "font-sans text-[13px] font-medium text-white/80 whitespace-nowrap transition-all duration-300 overflow-hidden",
+                  collapsed ? "opacity-0 max-w-0" : "opacity-100 max-w-[200px]",
+                )}
+              >
+                {accountCount > 0
+                  ? `· ${accountCount} ${t("band.accounts", { defaultValue: "accounts", count: accountCount })}`
+                  : ""}
+              </span>
+
+              <span
+                className={cn(
+                  "shrink-0 transition-all duration-300 overflow-hidden",
+                  collapsed ? "w-0 opacity-0" : "w-[14px] opacity-100",
+                )}
+              >
+                <Eye className="w-[14px] h-[14px] text-white/70 cursor-pointer" strokeWidth={1.9} />
+              </span>
+
+              <span
+                className={cn(
+                  "font-heading font-semibold text-[16px] text-white tabular-nums whitespace-nowrap transition-all duration-300 overflow-hidden",
+                  collapsed ? "opacity-100 max-w-[300px]" : "opacity-0 max-w-0",
+                )}
+              >
+                {totalBalance != null ? formatCurrency(totalBalance) : "–"}
+              </span>
+            </div>
+
+            <div
+              className={cn(
+                "overflow-hidden transition-all duration-300",
+                collapsed ? "max-h-0 opacity-0 mt-0" : "max-h-[34px] opacity-100 mt-[5px]",
+              )}
+            >
+              <p className="font-heading font-semibold text-[26px] text-white leading-none tabular-nums whitespace-nowrap">
+                {totalBalance != null ? formatCurrency(totalBalance) : "–"}
+              </p>
+            </div>
+
+            <div
+              className={cn(
+                "overflow-hidden transition-all duration-300",
+                collapsed ? "max-h-0 opacity-0 mt-0" : "max-h-[22px] opacity-100 mt-[10px]",
+              )}
+            >
+              <p className="font-sans text-[13.5px] text-white/80">
+                {t("band.openingBalance", { defaultValue: "Opening balance" })}{" "}
+                <span className="font-semibold text-white tabular-nums">
+                  {openingBalance != null ? formatCurrency(openingBalance) : "–"}
+                </span>
+                {" · "}
+                {transactionCount ?? 0} {t("band.movements", { defaultValue: "movements" })}
+              </p>
+            </div>
+          </div>
+
+          {selectors}
+        </div>
+      </div>
+    </>
   );
 }

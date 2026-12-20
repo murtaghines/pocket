@@ -23,6 +23,12 @@
     "previousBalance": "Previous month balance",
     "openingBalance": "Opening balance",
     "netBalance": "Net balance",
+    "balanceShort": "Balance",
+    "investedShort": "Invested",
+    "movementsCount": "{{count}} transactions",
+    "movementsCount_one": "{{count}} transaction",
+    "netMovementsCount": "{{count}} income and expense transactions",
+    "netMovementsCount_one": "{{count}} income and expense transaction",
     "savingsRateAria": "Savings rate {{rate}}%",
     "savedThisMonth": "saved this month",
     "transfers": "Transfers",
@@ -348,7 +354,10 @@
       "month": "month",
       "week": "week",
       "year": "year"
-    }
+    },
+    "vsPrevWeek": "vs previous week",
+    "periodPicker": "Change period",
+    "initialBalance": "Opening balance"
   },
   "monthlySpending": {
     "title": "Spending by month",

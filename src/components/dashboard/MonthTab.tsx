@@ -14,6 +14,7 @@ import { DailyHeatmapCard } from "@/components/dashboard/DailyHeatmapCard";
 import { AccountsStackCard } from "@/components/dashboard/AccountsStackCard";
 import { WeeklyIncomeExpensesChart } from "@/components/dashboard/WeeklyIncomeExpensesChart";
 import { MonthlyFlowSankey } from "@/components/dashboard/MonthlyFlowSankey";
+import { MobileKpiTabs } from "@/components/dashboard/MobileKpiTabs";
 import { DASHBOARD_GRID, KPI_LEFT_GRID, KPI_RIGHT_GRID } from "@/components/dashboard/kpiGridLayout";
 
 import { useTransactions } from "@/hooks/useTransactions";
@@ -31,7 +32,7 @@ export function MonthTab() {
   const { t } = useTranslation('dashboard');
   const { monthlyData, openingBalanceByMonth, isLoading: isDashLoading } = useDashboardData();
 
-  const { formatCurrency, formatNumber } = useLocalization();
+  const { formatCurrency, formatNumber, formatMonth: fmtMonth } = useLocalization();
   const { preferences, isLoading: prefsLoading } = useUserPreferences();
   const { convertAmount } = useExchangeRates('EUR');
   const { accounts } = useAccounts();
@@ -137,18 +138,45 @@ export function MonthTab() {
     ? Math.round(((currentMonth.balance - previousMonth.balance) / Math.abs(previousMonth.balance)) * 100)
     : undefined;
 
+  const investedChange = hasPreviousData && previousMonth.sentToInvest > 0
+    ? Math.round(((currentMonth.sentToInvest - previousMonth.sentToInvest) / previousMonth.sentToInvest) * 100)
+    : undefined;
+
+  const transferCount = useMemo(() => transactions.filter(tx => tx.type === 'transfer').length, [transactions]);
+  const investCount = 0;
+
+  const prevPeriodLabel = hasPreviousData ? fmtMonth(previousMonth.month + "-01") : undefined;
+
   return (
     <>
       <main className="w-full">
 
-        {latestMonthLabel && openingBalanceByMonth[latestMonthLabel] != null && (
-          <p className="mb-5 text-sm tabular-nums text-muted-foreground md:hidden">
-            {t('stats.openingBalance', { defaultValue: 'Opening balance' })}: {formatCurrency(openingBalanceByMonth[latestMonthLabel])}
-          </p>
-        )}
+        {/* Mobile KPI tabs */}
+        <div className="md:hidden mb-[12px]">
+          <MobileKpiTabs
+            income={currentMonth.income}
+            expenses={currentMonth.expenses}
+            balance={currentMonth.balance}
+            transfersIn={agg.transfersIn}
+            transfersOut={agg.transfersOut}
+            invested={currentMonth.sentToInvest}
+            incomeChange={incomeChange}
+            expenseChange={expenseChange}
+            balanceChange={balanceChange}
+            investedChange={investedChange}
+            prevPeriodLabel={prevPeriodLabel}
+            incomeCount={agg.incomeCount}
+            expenseCount={agg.expenseCount}
+            transferCount={transferCount}
+            investCount={investCount}
+            formatCurrency={formatCurrency}
+            formatNumber={formatNumber}
+          />
+        </div>
 
         <div className="flex flex-col gap-[14px]">
-              {/* KPI row */}
+              {/* KPI row — desktop only */}
+              <div className="hidden md:block">
               <div className={DASHBOARD_GRID}>
                 <div className={KPI_LEFT_GRID}>
                   <TrendKpiCard
@@ -206,15 +234,20 @@ export function MonthTab() {
                   />
                 </div>
               </div>
+              </div>
 
               {/* Row 2: weekly income vs expenses + Accounts */}
               <div className={`${DASHBOARD_GRID} lg:h-[250px]`}>
-                <WeeklyIncomeExpensesChart weekly={agg.subBreakdown as WeeklyPoint[]} />
-                <AccountsStackCard
-                  startDate={range?.start}
-                  endDate={range?.end}
-                  formatCurrency={formatCurrency}
-                />
+                <div className="order-2 md:order-none min-h-0">
+                  <WeeklyIncomeExpensesChart weekly={agg.subBreakdown as WeeklyPoint[]} />
+                </div>
+                <div className="order-1 md:order-none min-h-0">
+                  <AccountsStackCard
+                    startDate={range?.start}
+                    endDate={range?.end}
+                    formatCurrency={formatCurrency}
+                  />
+                </div>
               </div>
 
               {/* Row 3: Daily balance chart + Daily view heatmap */}

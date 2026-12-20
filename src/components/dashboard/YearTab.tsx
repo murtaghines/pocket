@@ -16,6 +16,7 @@ import { CategoryChart } from "@/components/dashboard/CategoryChart";
 import { TopExpensesCard } from "@/components/dashboard/TopExpensesCard";
 import { FixedVsDiscretionaryCard } from "@/components/dashboard/FixedVsDiscretionaryCard";
 import { TransactionTable } from "@/components/dashboard/TransactionTable";
+import { MobileKpiTabs } from "@/components/dashboard/MobileKpiTabs";
 import { DASHBOARD_GRID, KPI_LEFT_GRID, KPI_RIGHT_GRID } from "@/components/dashboard/kpiGridLayout";
 
 import { useTransactions } from "@/hooks/useTransactions";
@@ -141,6 +142,22 @@ export function YearTab() {
 
   const previousPeriodLabel = hasPreviousData ? previous.month : undefined;
 
+  const incomeChange = hasPreviousData && previous.income > 0
+    ? Math.round(((current.income - previous.income) / previous.income) * 100)
+    : undefined;
+  const expenseChange = hasPreviousData && previous.expenses > 0
+    ? Math.round(((current.expenses - previous.expenses) / previous.expenses) * 100)
+    : undefined;
+  const balanceChange = hasPreviousData && previous.balance !== 0
+    ? Math.round(((current.balance - previous.balance) / Math.abs(previous.balance)) * 100)
+    : undefined;
+  const investedChange = hasPreviousData && (previous.sentToInvest ?? 0) > 0
+    ? Math.round((((current.sentToInvest ?? 0) - (previous.sentToInvest ?? 0)) / (previous.sentToInvest ?? 1)) * 100)
+    : undefined;
+
+  const transferCount = useMemo(() => transactions.filter(tx => tx.type === 'transfer').length, [transactions]);
+  const investCount = 0;
+
   const { openingBalance: yearOpeningBalance } = useOpeningBalance(range?.start ?? null);
   const { closingBalance: yearClosingBalance } = usePeriodSummaryByRange(range?.start ?? null, range?.end ?? null);
 
@@ -170,8 +187,32 @@ export function YearTab() {
 
   return (
     <main className="w-full">
+      {/* Mobile KPI tabs */}
+      <div className="md:hidden mb-[12px]">
+        <MobileKpiTabs
+          income={current.income}
+          expenses={current.expenses}
+          balance={current.balance}
+          transfersIn={agg.transfersIn}
+          transfersOut={agg.transfersOut}
+          invested={current.sentToInvest ?? 0}
+          incomeChange={incomeChange}
+          expenseChange={expenseChange}
+          balanceChange={balanceChange}
+          investedChange={investedChange}
+          prevPeriodLabel={previousPeriodLabel}
+          incomeCount={agg.incomeCount}
+          expenseCount={agg.expenseCount}
+          transferCount={transferCount}
+          investCount={investCount}
+          formatCurrency={formatCurrency}
+          formatNumber={formatNumber}
+        />
+      </div>
+
       <div className="flex flex-col gap-[14px]">
-          {/* KPI row */}
+          {/* KPI row — desktop only */}
+          <div className="hidden md:block">
           <div className={DASHBOARD_GRID}>
             <div className={KPI_LEFT_GRID}>
               <TrendKpiCard
@@ -229,19 +270,24 @@ export function YearTab() {
               />
             </div>
           </div>
+          </div>
 
           {/* Row 2: Evolution by month + Accounts (year-end balance) */}
           <div className="grid grid-cols-1 lg:grid-cols-[1.55fr_1fr] lg:h-[250px] gap-[14px]">
-            <PeriodBreakdownChart
-              points={breakdownPoints}
-              subtitle={t("charts.byMonthThisYear", "By month · this year")}
-            />
-            <AccountsStackCard
-              startDate={range?.start}
-              endDate={range?.end}
-              formatCurrency={formatCurrency}
-              subtitleOverride={t("charts.accountsYearSubtitle", "Year-end balance")}
-            />
+            <div className="order-2 md:order-none min-h-0">
+              <PeriodBreakdownChart
+                points={breakdownPoints}
+                subtitle={t("charts.byMonthThisYear", "By month · this year")}
+              />
+            </div>
+            <div className="order-1 md:order-none min-h-0">
+              <AccountsStackCard
+                startDate={range?.start}
+                endDate={range?.end}
+                formatCurrency={formatCurrency}
+                subtitleOverride={t("charts.accountsYearSubtitle", "Year-end balance")}
+              />
+            </div>
           </div>
 
           {/* Row 3: Monthly cumulative balance + Spending by month */}

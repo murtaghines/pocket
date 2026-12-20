@@ -23,6 +23,12 @@
     "previousBalance": "Saldo del mes anterior",
     "openingBalance": "Saldo inicial",
     "netBalance": "Balance neto",
+    "balanceShort": "Balance",
+    "investedShort": "Invertido",
+    "movementsCount": "{{count}} movimientos",
+    "movementsCount_one": "{{count}} movimiento",
+    "netMovementsCount": "{{count}} movimientos de ingreso y gasto",
+    "netMovementsCount_one": "{{count}} movimiento de ingreso y gasto",
     "savingsRateAria": "Tasa de ahorro {{rate}}%",
     "savedThisMonth": "ahorrado este mes",
     "transfers": "Transferencias",
@@ -317,7 +323,10 @@
       "month": "mes",
       "week": "semana",
       "year": "año"
-    }
+    },
+    "vsPrevWeek": "vs semana anterior",
+    "periodPicker": "Cambiar período",
+    "initialBalance": "Saldo inicial"
   },
   "monthlySpending": {
     "title": "Gasto por mes",

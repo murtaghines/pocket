@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+
+<helmet data-dc-atomics="">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Quicksand:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F8FC;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#1B76FF;text-decoration:none}a:hover{color:#0F5FD6}
+::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+
+<div style="max-width:430px;margin:0 auto;min-height:100vh;background:#F7F8FC;position:relative;overflow-x:hidden">
+
+<div style="background:#1B76FF;padding:16px 18px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px">
+<span style="font:700 16px Quicksand,sans-serif;color:#fff;letter-spacing:-.01em;flex:none">pocket</span>
+<div style="display:flex;align-items:center;gap:10px">
+<span onClick="{{ openMenu }}" style="display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:2px;flex:none;cursor:pointer;padding:6px">
+<span style="width:16px;height:2px;background:#fff;border-radius:1px"></span>
+<span style="width:16px;height:2px;background:#fff;border-radius:1px"></span>
+<span style="width:16px;height:2px;background:#fff;border-radius:1px"></span>
+<span style="width:16px;height:2px;background:#fff;border-radius:1px"></span>
+</span>
+</div>
+</div>
+
+<sc-if value="{{ isDashboard }}" hint-placeholder-val="{{ true }}">
+<div style="background:#1B76FF;padding:0 18px 20px">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:18px">
+<div style="flex:1;min-width:0;display:flex;align-items:center;background:rgba(255,255,255,.16);border-radius:12px;padding:3px">
+<button type="button" onClick="{{ navPrev }}" aria-label="Período anterior" style="border:0;background:transparent;width:34px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+<span aria-live="polite" style="flex:1;min-width:0;text-align:center;font:600 13px Quicksand,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ navLabel }}</span>
+<button type="button" onClick="{{ navNext }}" aria-label="Período siguiente" style="border:0;background:transparent;width:34px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="{{ navNextColor }}" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+</div>
+<div style="position:relative;flex:none">
+<button type="button" onClick="{{ togglePeriodMenu }}" aria-haspopup="listbox" aria-expanded="{{ periodMenuExpanded }}" aria-label="Cambiar período" style="border:0;cursor:pointer;height:38px;padding:0 10px 0 13px;border-radius:12px;background:rgba(255,255,255,.16);display:flex;align-items:center;gap:6px;font:600 13px Inter,sans-serif;color:#fff;white-space:nowrap">{{ periodLabel }}<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:{{ periodCaret }};transition:transform 150ms"><path d="m6 9 6 6 6-6"></path></svg></button>
+<sc-if value="{{ periodMenuOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closePeriodMenu }}" style="position:fixed;inset:0;z-index:30"></div>
+<div role="listbox" aria-label="Período" style="position:absolute;right:0;top:44px;z-index:31;min-width:150px;background:#fff;border-radius:14px;padding:5px;box-shadow:0 16px 36px -12px rgba(16,24,40,.35),0 1px 2px rgba(16,24,40,.08)">
+<sc-for list="{{ periods }}" as="p" hint-placeholder-count="3">
+<button type="button" role="option" aria-selected="{{ p.pressed }}" onClick="{{ p.go }}" style="width:100%;border:0;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;height:40px;padding:0 12px;border-radius:10px;background:{{ p.bg }};color:{{ p.color }};font:{{ p.font }};text-align:left">{{ p.label }}<sc-if value="{{ p.on }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1B76FF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</div>
+<span style="display:flex;align-items:center;gap:7px;font:500 12px Inter,sans-serif;color:rgba(255,255,255,.78);white-space:nowrap;margin-bottom:6px">Saldo total
+<button type="button" onClick="{{ toggleHide }}" aria-label="Ocultar importes" style="border:0;padding:0;background:transparent;display:flex;cursor:pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+</span>
+<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px">
+<p style="margin:0;font:600 26px Quicksand,sans-serif;color:#fff;letter-spacing:-.015em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap">{{ balTotal }}</p>
+<div style="text-align:right;flex:none"><p style="margin:0;font:500 12px Inter,sans-serif;color:rgba(255,255,255,.78)">Saldo inicial</p><p style="margin:4px 0 0;font:600 15px Inter,sans-serif;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap">{{ balOpen }}</p></div>
+</div>
+</div>
+<div style="position:relative;padding:0 14px">
+<span aria-hidden="true" style="position:absolute;left:0;right:0;top:-1px;height:96px;background:#1B76FF;border-radius:0 0 50% 50% / 0 0 34px 34px"></span>
+<div role="tablist" aria-label="Indicadores" style="position:relative;display:flex;overflow-x:auto;scrollbar-width:none">
+<sc-for list="{{ kpiTabs }}" as="k" hint-placeholder-count="5">
+<button type="button" role="tab" aria-selected="{{ k.selected }}" onClick="{{ k.go }}" style="position:relative;flex:none;border:0;margin:0;padding:11px 11px 10px;font:{{ k.font }};color:{{ k.color }};background:{{ k.bg }};border-radius:16px 16px 0 0;white-space:nowrap;cursor:pointer">{{ k.label }}<sc-if value="{{ k.filletL }}"><span aria-hidden="true" style="position:absolute;bottom:0;left:-14px;width:14px;height:14px;background:radial-gradient(circle at 0 0,transparent 13.5px,#fff 14px)"></span></sc-if><sc-if value="{{ k.filletR }}"><span aria-hidden="true" style="position:absolute;bottom:0;right:-14px;width:14px;height:14px;background:radial-gradient(circle at 100% 0,transparent 13.5px,#fff 14px)"></span></sc-if></button>
+</sc-for>
+</div>
+<div role="tabpanel" style="position:relative;background:#fff;border-radius:{{ kpiCardRadius }};box-shadow:0 14px 30px -18px rgba(16,24,40,.30);padding:26px 18px 20px">
+<div style="display:flex;align-items:center;gap:12px;min-height:62px">
+<div style="flex:1;min-width:0">
+<p style="margin:0;font:500 24px Inter,sans-serif;color:#0C0D0E;letter-spacing:-.025em;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap">{{ kpiActive.value }}</p>
+<sc-if value="{{ kpiActive.isTransfer }}">
+<div style="margin-top:8px;display:flex;align-items:center;gap:14px;font:600 12.5px Inter,sans-serif;color:#4A5160;font-variant-numeric:tabular-nums;white-space:nowrap">
+<span style="display:inline-flex;align-items:center;gap:4px" title="Salida a cuentas propias"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8A93A0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Salida"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg>{{ kpiActive.out }}</span>
+<span style="display:inline-flex;align-items:center;gap:4px" title="Entrada desde cuentas propias"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8A93A0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Entrada"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg>{{ kpiActive.inn }}</span>
+</div>
+</sc-if>
+<sc-if value="{{ kpiActive.hasCmp }}">
+<p style="margin:7px 0 0;font:400 12.5px Inter,sans-serif;color:#6B7280"><span style="font-weight:500;color:{{ kpiActive.cmpColor }}">{{ kpiActive.cmp }}</span> {{ cmpLabel }}</p>
+</sc-if>
+<p style="margin:5px 0 0;font:400 12.5px Inter,sans-serif;color:#8A919C">{{ kpiActive.moves }}</p>
+</div>
+<sc-if value="{{ kpiActive.showRing }}">
+<div role="img" aria-label="Tasa de ahorro 31%" title="Tasa de ahorro" style="position:relative;width:60px;height:60px;flex:none">
+<svg width="60" height="60" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="25" fill="none" stroke="#EFF1F6" stroke-width="6"></circle><circle cx="30" cy="30" r="25" fill="none" stroke="#1B76FF" stroke-width="6" stroke-linecap="round" stroke-dasharray="48.7 157.1" transform="rotate(-90 30 30)"></circle></svg>
+<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 14px Inter,sans-serif;color:#0C0D0E">31%</span>
+</div>
+</sc-if>
+</div>
+</div>
+</div>
+
+<div style="margin:14px 14px 0;background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 22px -16px rgba(16,24,40,.18)">
+<p style="margin:0;font:700 14px Quicksand,sans-serif;color:#0C0D0E">Cuentas</p>
+<p style="margin:2px 0 0;font:400 12.5px Inter,sans-serif;color:#8A919C;margin-bottom:4px">{{ accSub }}</p>
+<sc-for list="{{ dashAccounts }}" as="a" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:{{ a.border }}">
+<span style="width:34px;height:34px;border-radius:10px;background:{{ a.bg }};color:{{ a.fg }};display:flex;align-items:center;justify-content:center;flex:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"></path></svg></span>
+<span style="flex:1;min-width:0"><span style="display:block;font:500 13.5px Inter,sans-serif;color:#0C0D0E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ a.name }}</span><span style="display:block;margin-top:2px;font:400 12px Inter,sans-serif;color:#8A919C">{{ a.moves }} movimientos</span></span>
+<span style="font:600 14px Inter,sans-serif;color:#0C0D0E;white-space:nowrap;font-variant-numeric:tabular-nums">{{ a.balance }}</span>
+</div>
+</sc-for>
+</div>
+<div style="margin:12px 14px 0;background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 22px -16px rgba(16,24,40,.18)">
+<div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:12px"><div style="flex:1;min-width:0"><p style="margin:0;font:700 14px Quicksand,sans-serif;color:#0C0D0E">{{ evoTitle }}</p><sc-if value="{{ evoSub }}"><p style="margin:2px 0 0;font:400 12.5px Inter,sans-serif;color:#8A919C">{{ evoSub }}</p></sc-if></div>
+<div style="display:flex;gap:12px;font:400 12px Inter,sans-serif;color:#6B7280;flex:none;padding-top:1px"><span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:999px;background:#1B76FF"></span>Ingresos</span><span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:999px;background:#DCE0E6"></span>Gastos</span></div></div>
+<div style="display:flex;align-items:flex-end;height:120px;gap:4px">
+<sc-for list="{{ weekBars }}" as="w" hint-placeholder-count="5">
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end">
+<div style="width:100%;display:flex;justify-content:center;gap:{{ w.gap }};align-items:flex-end;height:100%">
+<span style="width:{{ w.bw }};border-radius:6px;background:#1B76FF;height:{{ w.inH }}"></span>
+<span style="width:{{ w.bw }};border-radius:6px;background:#DCE0E6;height:{{ w.outH }}"></span>
+</div>
+<span style="font:400 11px Inter,sans-serif;color:#8A919C">{{ w.label }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="margin:12px 14px 0;background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 22px -16px rgba(16,24,40,.18)">
+<div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:10px"><div style="flex:1;min-width:0"><p style="margin:0;font:700 14px Quicksand,sans-serif;color:#0C0D0E">{{ balTitle }}</p><p style="margin:2px 0 0;font:400 12.5px Inter,sans-serif;color:#8A919C">{{ balSub }}</p></div><span style="font:600 13px Inter,sans-serif;color:#2E9E6B;font-variant-numeric:tabular-nums;white-space:nowrap">{{ balClose }}</span></div>
+<svg viewBox="0 0 600 130" preserveAspectRatio="none" style="display:block;width:100%;height:110px" aria-hidden="true">
+<defs><linearGradient id="bfillM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B76FF" stop-opacity=".16"></stop><stop offset="1" stop-color="#1B76FF" stop-opacity="0"></stop></linearGradient></defs>
+<line x1="0" y1="40" x2="600" y2="40" stroke="#F1F2F4" stroke-width="1" vector-effect="non-scaling-stroke"></line><line x1="0" y1="80" x2="600" y2="80" stroke="#F1F2F4" stroke-width="1" vector-effect="non-scaling-stroke"></line>
+<path d="{{ balArea }}" fill="url(#bfillM)"></path>
+<path d="{{ balLine }}" fill="none" stroke="#1B76FF" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+</svg>
+<div style="display:flex;justify-content:space-between;margin-top:6px;font:400 11px Inter,sans-serif;color:#8A919C"><span>{{ balFrom }}</span><span>{{ balTo }}</span></div>
+</div>
+<div style="margin:12px 14px 0;background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 22px -16px rgba(16,24,40,.18)">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><p style="margin:0;font:700 14px Quicksand,sans-serif;color:#0C0D0E;flex:1;min-width:0">{{ heatTitle }}</p>
+<div role="group" aria-label="Vista" style="display:flex;background:#F1F3F8;border-radius:9px;padding:2px;gap:2px;flex:none"><sc-for list="{{ heatModes }}" as="x" hint-placeholder-count="3"><button type="button" onClick="{{ x.go }}" aria-pressed="{{ x.pressed }}" style="border:0;cursor:pointer;height:26px;padding:0 10px;border-radius:7px;background:{{ x.bg }};color:{{ x.color }};font:{{ x.font }};box-shadow:{{ x.shadow }};white-space:nowrap">{{ x.label }}</button></sc-for></div></div>
+<sc-if value="{{ heatHasHead }}">
+<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px">
+<sc-for list="{{ weekLetters }}" as="l" hint-placeholder-count="7"><span style="text-align:center;font:500 10.5px Inter,sans-serif;color:#B4BAC3">{{ l }}</span></sc-for>
+</div>
+</sc-if>
+<div style="display:grid;grid-template-columns:repeat({{ heatCols }},1fr);gap:6px">
+<sc-for list="{{ heatCellsMobile }}" as="d" hint-placeholder-count="35">
+<span title="{{ d.title }}" style="aspect-ratio:{{ d.ratio }};border-radius:8px;background:{{ d.bg }};display:flex;align-items:center;justify-content:center;font:{{ d.font }};color:{{ d.fg }}">{{ d.label }}</span>
+</sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px">
+<sc-for list="{{ heatStats }}" as="h" hint-placeholder-count="3">
+<div><p style="margin:0;font:400 11px Inter,sans-serif;color:#8A919C">{{ h.label }}</p><p style="margin:4px 0 0;font:600 14px Inter,sans-serif;color:#0C0D0E;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1">{{ h.value }}</p><p style="margin:3px 0 0;font:400 11px Inter,sans-serif;color:#B4BAC3">{{ h.ref }}</p></div>
+</sc-for>
+</div>
+</div>
+<div style="margin:12px 14px 0;background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 22px -16px rgba(16,24,40,.18)">
+<p style="margin:0;font:700 14px Quicksand,sans-serif;color:#0C0D0E">Ingresos por Categoría</p>
+<div style="position:relative;width:160px;height:160px;margin:14px auto 14px">
+<svg width="160" height="160" viewBox="0 0 160 160" aria-hidden="true"><g transform="rotate(-90 80 80)">
+<sc-for list="{{ incArcs }}" as="r" hint-placeholder-count="5"><circle cx="80" cy="80" r="67" fill="none" stroke="{{ r.color }}" stroke-width="26" stroke-dasharray="{{ r.dash }}" stroke-dashoffset="{{ r.offset }}"></circle></sc-for>
+</g></svg>
+<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 18px Inter,sans-serif;letter-spacing:-.02em;color:#0C0D0E;font-variant-numeric:tabular-nums">{{ incTotal }}</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px">
+<sc-for list="{{ incLegend }}" as="c" hint-placeholder-count="5"><span style="display:inline-flex;align-items:center;gap:5px;font:400 12px Inter,sans-serif;color:#414750;white-space:nowrap"><span style="width:8px;height:8px;border-radius:999px;background:{{ c.color }}"></span>{{ c.name }} <span style="color:#8A919C;font-variant-numeric:tabular-nums">{{ c.pct }}</span></span></sc-for>
+</div>
+</div>
+<div style="margin:12px 14px 0;background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 22px -16px rgba(16,24,40,.18)">
+<div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:12px"><div style="flex:1;min-width:0"><p style="margin:0;font:700 14px Quicksand,sans-serif;color:#0C0D0E">Gastos por Categoría</p><p style="margin:2px 0 0;font:400 12.5px Inter,sans-serif;color:#8A919C">en 9 categorías</p></div>
+<div role="group" aria-label="Modo de vista" style="display:flex;background:#F1F3F8;border-radius:9px;padding:2px;gap:2px;flex:none"><sc-for list="{{ tmModes }}" as="x" hint-placeholder-count="2"><button type="button" onClick="{{ x.go }}" aria-pressed="{{ x.pressed }}" style="border:0;cursor:pointer;height:26px;padding:0 10px;border-radius:7px;background:{{ x.bg }};color:{{ x.color }};font:{{ x.font }};box-shadow:{{ x.shadow }};white-space:nowrap">{{ x.label }}</button></sc-for></div></div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<sc-for list="{{ tmRows }}" as="row" hint-placeholder-count="3">
+<div style="display:flex;gap:6px;height:{{ row.h }}">
+<sc-for list="{{ row.tiles }}" as="t" hint-placeholder-count="3">
+<div title="{{ t.name }} · {{ t.value }}" style="flex:{{ t.flex }} 1 0;min-width:0;background:{{ t.soft }};border-radius:11px;padding:{{ t.pad }};display:flex;flex-direction:column;align-items:flex-end;justify-content:{{ t.justify }};gap:3px;overflow:hidden">
+<sc-if value="{{ t.showName }}"><span style="font:500 12px Inter,sans-serif;color:{{ t.label }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%">{{ t.name }}</span></sc-if>
+<span style="font:600 {{ t.size }} Inter,sans-serif;letter-spacing:-.02em;color:{{ t.color }};font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1">{{ t.value }}</span>
+<sc-if value="{{ t.showSub }}"><span style="font:600 11.5px Inter,sans-serif;color:{{ t.subColor }};font-variant-numeric:tabular-nums;white-space:nowrap">{{ t.sub }}</span></sc-if>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</div>
+<sc-if value="{{ showSankey }}">
+<div style="margin:12px 14px 0;background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 22px -16px rgba(16,24,40,.18)">
+<p style="margin:0;font:700 14px Quicksand,sans-serif;color:#0C0D0E">Flujo del mes</p>
+<svg viewBox="0 0 340 {{ skH }}" style="display:block;width:100%;height:auto;margin-top:12px" role="img" aria-label="Flujo de entradas a cuentas y gastos">
+<text x="0" y="9" style="font:500 9px Inter,sans-serif;letter-spacing:.06em" fill="#B4BAC3">ENTRADAS</text><text x="170" y="9" text-anchor="middle" style="font:500 9px Inter,sans-serif;letter-spacing:.06em" fill="#B4BAC3">CUENTAS</text><text x="340" y="9" text-anchor="end" style="font:500 9px Inter,sans-serif;letter-spacing:.06em" fill="#B4BAC3">GASTOS</text>
+<sc-for list="{{ skLinks }}" as="k" hint-placeholder-count="10"><path d="{{ k.d }}" fill="{{ k.color }}" fill-opacity=".22"></path></sc-for>
+<sc-for list="{{ skNodes }}" as="n" hint-placeholder-count="12"><rect x="{{ n.x }}" y="{{ n.y }}" width="{{ n.w }}" height="{{ n.h }}" rx="3" fill="{{ n.color }}"></rect><text x="{{ n.tx }}" y="{{ n.ty }}" text-anchor="{{ n.anchor }}" style="font:500 9px Inter,sans-serif" fill="#414750">{{ n.name }}<tspan fill="#8A919C" font-weight="400"> {{ n.val }}</tspan></text></sc-for>
+</svg>
+</div>
+</sc-if>
+<sc-if value="{{ showEssential }}">
+<div style="margin:12px 14px 0;background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 22px -16px rgba(16,24,40,.18)">
+<p style="margin:0;font:700 14px Quicksand,sans-serif;color:#0C0D0E">Esencial vs opcional</p>
+<p style="margin:2px 0 0;font:400 12.5px Inter,sans-serif;color:#8A919C;margin-bottom:12px">Tocá un lado para ver qué incluye</p>
+<div style="padding:3px;border-radius:999px;background:rgba(241,243,248,.6);box-shadow:inset 0 0 0 1px #E6E9EF">
+<div style="display:flex;height:32px;border-radius:999px;overflow:hidden">
+<button type="button" onClick="{{ essToggleE }}" style="border:0;cursor:pointer;flex:{{ essPctE }};background:#C6CBD3;font:600 12px Inter,sans-serif;color:#0C0D0E">{{ essPctE }}%</button>
+<button type="button" onClick="{{ essToggleD }}" style="border:0;cursor:pointer;flex:{{ essPctD }};background:#F5B83D;font:600 12px Inter,sans-serif;color:#3D2A00">{{ essPctD }}%</button>
+</div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+<sc-for list="{{ essBuckets }}" as="e" hint-placeholder-count="2">
+<button type="button" onClick="{{ e.go }}" aria-expanded="{{ e.open }}" style="border:0;cursor:pointer;text-align:left;background:{{ e.bg }};border-radius:12px;padding:10px 12px">
+<span style="display:flex;align-items:center;gap:6px;font:500 12px Inter,sans-serif;color:#6B7280"><span style="width:8px;height:8px;border-radius:999px;background:{{ e.dot }}"></span>{{ e.label }}</span>
+<span style="display:block;margin-top:4px;font:600 14px Inter,sans-serif;color:#0C0D0E;font-variant-numeric:tabular-nums">{{ e.amount }}</span>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{ essOpen }}">
+<ul style="list-style:none;margin:12px 0 0;padding:12px 0 0;border-top:1px solid #F1F2F4">
+<sc-for list="{{ essCats }}" as="c" hint-placeholder-count="3"><li style="display:flex;justify-content:space-between;padding:4px 0;font:400 12.5px Inter,sans-serif;color:#414750"><span style="display:flex;align-items:center;gap:7px"><span style="width:7px;height:7px;border-radius:999px;background:{{ c.color }}"></span>{{ c.name }}</span><span style="font-weight:500;color:#0C0D0E;font-variant-numeric:tabular-nums">{{ c.value }}</span></li></sc-for>
+</ul>
+</sc-if>
+</div>
+</sc-if>
+<div style="margin:12px 14px 0;background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 22px -16px rgba(16,24,40,.18)">
+<p style="margin:0;font:700 14px Quicksand,sans-serif;color:#0C0D0E">Mayores gastos</p>
+<p style="margin:2px 0 0;font:400 12.5px Inter,sans-serif;color:#8A919C;margin-bottom:4px">{{ topSub }}</p>
+<sc-for list="{{ topRows }}" as="t" hint-placeholder-count="5">
+<div style="display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:{{ t.border }}">
+<span style="width:16px;text-align:center;font:500 12px Inter,sans-serif;color:#C2C7CE;flex:none;font-variant-numeric:tabular-nums">{{ t.rank }}</span>
+<span style="width:32px;height:32px;border-radius:10px;background:{{ t.soft }};display:flex;align-items:center;justify-content:center;flex:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="{{ t.dot }}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.icon }}"></path></svg></span>
+<span style="flex:1;min-width:0"><span style="display:block;font:500 12.5px Inter,sans-serif;color:#0C0D0E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ t.desc }}</span><span style="display:block;margin-top:2px;font:400 12px Inter,sans-serif;color:#8A919C">{{ t.meta }}</span></span>
+<span style="font:500 13px Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;color:#0C0D0E;flex:none">{{ t.amount }}</span>
+</div>
+</sc-for>
+</div>
+<div style="margin:12px 14px 24px;background:#fff;border-radius:16px;padding:12px 0 6px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 22px -16px rgba(16,24,40,.18)">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 14px 12px">
+<div><p style="margin:0;font:600 15px Quicksand,sans-serif;color:#0C0D0E;line-height:1.2">Transacciones</p><button type="button" onClick="{{ goTransactions }}" style="border:0;background:transparent;padding:0;margin-top:3px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font:400 12px Inter,sans-serif;color:#1B76FF">editar en datos<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button></div>
+<label style="display:flex;align-items:center;gap:6px;width:120px;height:31px;background:#F1F3F8;border-radius:9px;padding:0 9px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9AA1AC" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input type="search" placeholder="Buscar" aria-label="Buscar transacciones" style="border:0;background:transparent;outline:none;width:100%;min-width:0;font:400 13px Inter,sans-serif;color:#0C0D0E"></label>
+</div>
+<ul style="list-style:none;margin:0;padding:0 14px">
+<sc-for list="{{ txDash }}" as="t" hint-placeholder-count="8">
+<li style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:{{ t.border }}">
+<span title="{{ t.cat }}" style="width:36px;height:36px;border-radius:999px;background:{{ t.soft }};display:flex;align-items:center;justify-content:center;flex:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ t.dot }}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.icon }}"></path></svg></span>
+<span style="flex:1;min-width:0"><span style="display:block;font:500 14px Inter,sans-serif;color:#0C0D0E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ t.desc }}</span><span style="display:block;margin-top:2px;font:400 11px Inter,sans-serif;color:#8A919C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.meta }}</span></span>
+<span style="font:600 14px Inter,sans-serif;color:{{ t.color }};white-space:nowrap;font-variant-numeric:tabular-nums">{{ t.amount }}</span>
+</li>
+</sc-for>
+</ul>
+</div>
+</sc-if>
+
+<sc-if value="{{ isCalendar }}">
+<div style="background:#1B76FF;padding:0 18px 16px">
+<div style="display:flex;align-items:center;gap:8px">
+<span style="width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="m15 18-6-6 6-6"></path></svg></span>
+<span style="flex:1;text-align:center;font:600 13px Quicksand,sans-serif;color:#fff">agosto 2026</span>
+<span style="width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2.4" stroke-linecap="round"><path d="m9 18 6-6-6-6"></path></svg></span>
+</div>
+</div>
+<div style="margin:-6px 14px 0;background:#fff;border-radius:16px;padding:12px;box-shadow:0 10px 26px -14px rgba(16,24,40,.25)">
+<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:6px">
+<sc-for list="{{ weekLetters }}" as="l" hint-placeholder-count="7"><span style="text-align:center;font:600 10px Inter,sans-serif;color:#C2C7CE">{{ l }}</span></sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px">
+<sc-for list="{{ calCells }}" as="c" hint-placeholder-count="35">
+<div onClick="{{ c.click }}" style="aspect-ratio:1;border-radius:9px;background:{{ c.bg }};display:flex;align-items:center;justify-content:center;position:relative;cursor:{{ c.cursor }}">
+<span style="font:{{ c.font }};color:{{ c.color }}">{{ c.day }}</span>
+<sc-if value="{{ c.dot }}"><span style="position:absolute;bottom:4px;width:5px;height:5px;border-radius:999px;background:{{ c.dot }}"></span></sc-if>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="margin:16px 14px 20px">
+<div style="display:flex;align-items:center;margin-bottom:10px">
+<p style="margin:0;font:700 15px Quicksand,sans-serif;color:#0C0D0E">Etiquetas</p>
+<span onClick="{{ openCalEditor }}" style="margin-left:auto;display:flex;align-items:center;gap:5px;background:#1B76FF;color:#fff;border-radius:10px;padding:6px 12px;font:600 12px Inter,sans-serif;cursor:pointer">+ Añadir</span>
+</div>
+<sc-for list="{{ calEventRows }}" as="e" hint-placeholder-count="2">
+<div onClick="{{ e.edit }}" style="display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:8px;box-shadow:0 1px 2px rgba(16,24,40,.05);cursor:pointer">
+<span style="width:8px;height:8px;border-radius:999px;background:{{ e.color }};flex:none"></span>
+<div style="flex:1;min-width:0"><p style="margin:0;font:600 13px Inter,sans-serif;color:#0C0D0E">{{ e.label }}</p><p style="margin:2px 0 0;font:400 11.5px Inter,sans-serif;color:#9AA1AC">{{ e.range }} · {{ e.tagLabel }}</p></div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ isTransactions }}">
+<div style="padding:14px 14px 0;display:flex;gap:8px;overflow-x:auto">
+<sc-for list="{{ txFilters }}" as="f" hint-placeholder-count="3">
+<span onClick="{{ f.go }}" style="flex:none;padding:0 14px;height:32px;display:flex;align-items:center;border-radius:999px;font:{{ f.font }};color:{{ f.color }};background:{{ f.bg }};border:1px solid {{ f.border }};white-space:nowrap;cursor:pointer">{{ f.label }}</span>
+</sc-for>
+</div>
+<div style="padding:12px 14px 20px">
+<sc-for list="{{ txMobileRows }}" as="t" hint-placeholder-count="10">
+<div style="display:flex;align-items:center;gap:11px;background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:8px;box-shadow:0 1px 2px rgba(16,24,40,.05)">
+<span style="width:34px;height:34px;border-radius:11px;background:{{ t.catBg }};display:flex;align-items:center;justify-content:center;flex:none"><span style="width:8px;height:8px;border-radius:999px;background:{{ t.catColor }}"></span></span>
+<div style="flex:1;min-width:0"><p style="margin:0;font:600 13px Inter,sans-serif;color:#0C0D0E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.desc }}</p><p style="margin:2px 0 0;font:400 11.5px Inter,sans-serif;color:#9AA1AC">{{ t.cat }} · {{ t.date }}</p></div>
+<span style="font:500 13px Inter,sans-serif;color:{{ t.amountColor }};white-space:nowrap">{{ t.amount }}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ isInvestments }}">
+<div style="background:#1B76FF;padding:0 18px 40px">
+<span style="font:500 12.5px Inter,sans-serif;color:rgba(255,255,255,.8)">Valor de cartera · 6 posiciones</span>
+<p style="margin:4px 0 0;font:600 26px Quicksand,sans-serif;color:#fff">{{ invTotal }}</p>
+<p style="margin:6px 0 0;font:600 13px Inter,sans-serif;color:#8FD9B0">{{ invReturn }} este año</p>
+</div>
+<div style="margin:-24px 14px 0 14px;padding-bottom:20px">
+<sc-for list="{{ invPosMobile }}" as="p" hint-placeholder-count="6">
+<div style="background:#fff;border-radius:14px;padding:13px 15px;margin-bottom:8px;box-shadow:0 1px 2px rgba(16,24,40,.05)">
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+<span style="width:9px;height:9px;border-radius:999px;background:{{ p.color }};flex:none"></span>
+<span style="flex:1;min-width:0;font:600 13px Inter,sans-serif;color:#0C0D0E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.name }}</span>
+<span style="font:600 13.5px Inter,sans-serif;color:#0C0D0E;white-space:nowrap">{{ p.value }}</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px">
+<div style="flex:1;height:6px;border-radius:999px;background:#F1F3F8;overflow:hidden"><span style="display:block;height:100%;background:{{ p.color }};width:{{ p.w }}"></span></div>
+<span style="font:600 11.5px Inter,sans-serif;color:{{ p.retColor }};white-space:nowrap">{{ p.ret }}</span>
+</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ isPlanning }}">
+<div style="padding:14px 14px 20px">
+<sc-for list="{{ planGoalsMobile }}" as="g" hint-placeholder-count="3">
+<div style="background:#fff;border-radius:16px;padding:16px 18px;margin-bottom:12px;box-shadow:0 1px 2px rgba(16,24,40,.05)">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+<span style="width:9px;height:9px;border-radius:999px;background:{{ g.color }};flex:none"></span>
+<span style="flex:1;font:500 13.5px Inter,sans-serif;color:#0C0D0E">{{ g.name }}</span>
+<span style="font:600 12px Inter,sans-serif;color:{{ g.color }}">{{ g.pct }}</span>
+</div>
+<div style="height:8px;border-radius:999px;background:#F1F3F8;overflow:hidden;margin-bottom:8px"><span style="display:block;height:100%;background:{{ g.color }};width:{{ g.w }}"></span></div>
+<p style="margin:0;font:400 12px Inter,sans-serif;color:#9AA1AC">{{ g.saved }} de {{ g.target }} · meta {{ g.eta }}</p>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ isBudgets }}">
+<div style="padding:14px 14px 20px">
+<sc-for list="{{ bdgRowsMobile }}" as="b" hint-placeholder-count="9">
+<div style="background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:10px;box-shadow:0 1px 2px rgba(16,24,40,.05)">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+<span style="flex:1;font:500 13.5px Inter,sans-serif;color:#0C0D0E">{{ b.name }}</span>
+<span style="font:600 12px Inter,sans-serif;color:{{ b.pctColor }}">{{ b.pct }}%</span>
+</div>
+<div style="height:7px;border-radius:999px;background:#F1F3F8;overflow:hidden;margin-bottom:7px"><span style="display:block;height:100%;background:{{ b.color }};width:{{ b.w }}"></span></div>
+<p style="margin:0;font:400 11.5px Inter,sans-serif;color:#9AA1AC">{{ b.spent }} de {{ b.budget }}</p>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ isCategories }}">
+<div style="padding:14px 14px 6px;display:flex;gap:6px;background:#F1F3F8;margin:0 14px;border-radius:12px;padding:3px">
+<sc-for list="{{ catTabsMobile }}" as="t" hint-placeholder-count="3">
+<span onClick="{{ t.go }}" style="flex:1;text-align:center;padding:8px 0;border-radius:9px;font:{{ t.font }};color:{{ t.color }};background:{{ t.bg }};cursor:pointer">{{ t.label }}</span>
+</sc-for>
+</div>
+<div style="padding:14px 14px 20px">
+<sc-for list="{{ catListMobile }}" as="c" hint-placeholder-count="8">
+<div style="display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:13px 15px;margin-bottom:8px;box-shadow:0 1px 2px rgba(16,24,40,.05)">
+<span style="width:9px;height:9px;border-radius:999px;background:{{ c.color }};flex:none"></span>
+<div style="flex:1;min-width:0"><p style="margin:0;font:500 13.5px Inter,sans-serif;color:#0C0D0E">{{ c.name }}</p><p style="margin:2px 0 0;font:400 11px Inter,sans-serif;color:#B4BAC3">{{ c.example }}</p></div>
+<span style="font:600 11px Inter,sans-serif;color:{{ c.rulesColor }};white-space:nowrap">{{ c.rules }}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ isFiles }}">
+<div style="padding:14px 14px 20px">
+<sc-for list="{{ dataFilesMobile }}" as="f" hint-placeholder-count="6">
+<div style="background:#fff;border-radius:14px;padding:13px 15px;margin-bottom:8px;box-shadow:0 1px 2px rgba(16,24,40,.05)">
+<div style="display:flex;align-items:center;gap:9px;margin-bottom:6px">
+<span style="font:700 10px Inter,sans-serif;color:{{ f.extColor }};background:{{ f.extBg }};border-radius:6px;padding:2px 6px;flex:none">{{ f.ext }}</span>
+<span style="flex:1;min-width:0;font:600 12.5px Inter,sans-serif;color:#0C0D0E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ f.name }}</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px"><span style="font:400 11.5px Inter,sans-serif;color:#9AA1AC">{{ f.acc }} · {{ f.rows }}</span><span style="margin-left:auto;font:600 11px Inter,sans-serif;color:{{ f.stColor }};background:{{ f.stBg }};border-radius:999px;padding:2px 8px">{{ f.status }}</span></div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ isAccounts }}">
+<div style="padding:14px 14px 20px">
+<sc-for list="{{ accountRowsMobile }}" as="a" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:11px;background:#fff;border-radius:14px;padding:13px 15px;margin-bottom:8px;box-shadow:0 1px 2px rgba(16,24,40,.05)">
+<span style="width:32px;height:32px;border-radius:11px;background:{{ a.bg }};color:{{ a.fg }};display:flex;align-items:center;justify-content:center;flex:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"></path></svg></span>
+<div style="flex:1;min-width:0"><p style="margin:0;font:500 13.5px Inter,sans-serif;color:#0C0D0E">{{ a.name }}</p><p style="margin:2px 0 0;font:400 11.5px Inter,sans-serif;color:#9AA1AC">{{ a.type }} · {{ a.currency }} ···{{ a.last4 }}</p></div>
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C7CCD4" stroke-width="2.2" stroke-linecap="round"><path d="m9 18 6-6-6-6"></path></svg>
+</div>
+</sc-for>
+<div style="display:flex;align-items:center;justify-content:center;gap:6px;border:1.5px dashed #DCE1EA;border-radius:14px;padding:13px;margin-top:6px;color:#1B76FF;font:600 13px Inter,sans-serif;cursor:pointer">+ Nueva cuenta</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ menuOpen }}">
+<div onClick="{{ closeMenu }}" style="position:fixed;inset:0;max-width:430px;margin:0 auto;background:#1B76FF;z-index:80;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:26px">
+<span style="font:700 18px Quicksand,sans-serif;color:#fff">pocket</span>
+<span style="display:flex;align-items:center;justify-content:center;cursor:pointer;padding:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg></span>
+</div>
+<sc-for list="{{ navGroups }}" as="grp" hint-placeholder-count="2">
+<p style="margin:18px 0 6px;font:600 10.5px Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.5)">{{ grp.label }}</p>
+<sc-for list="{{ grp.items }}" as="n" hint-placeholder-count="4">
+<div onClick="{{ n.go }}" style="display:flex;align-items:center;height:40px;padding:0 6px;cursor:pointer">
+<span style="font:{{ n.font }};color:{{ n.color }}">{{ n.label }}</span>
+</div>
+</sc-for>
+</sc-for>
+<div style="margin-top:auto;padding:20px 6px 4px;display:flex;gap:8px;font:500 13px Inter,sans-serif;color:rgba(255,255,255,.6)">
+<span style="cursor:pointer">Cuenta</span><span>·</span><span style="cursor:pointer">Ajustes</span><span>·</span><span style="cursor:pointer">Cerrar sesión</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ calEditorOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeCalEditor }}" style="position:fixed;inset:0;background:rgba(12,13,14,.45);z-index:90;display:flex;align-items:flex-end">
+<div onClick="{{ stopProp }}" style="width:100%;max-width:430px;margin:0 auto;background:#fff;border-radius:20px 20px 0 0;padding:20px 20px 26px;max-height:80vh;overflow-y:auto">
+<p style="margin:0 0 14px;font:700 16px Quicksand,sans-serif;color:#0C0D0E">{{ calFormTitle }}</p>
+<div style="display:flex;gap:10px;margin-bottom:10px">
+<div style="flex:1"><span style="display:block;margin-bottom:4px;font:500 11px Inter,sans-serif;color:#9AA1AC">Día inicio</span><input type="number" min="1" max="31" value="{{ calForm.from }}" onChange="{{ setCalFrom }}" style="width:100%;box-sizing:border-box;border:1px solid #E4E7EC;border-radius:9px;padding:9px 10px;font:500 13px Inter,sans-serif;color:#0C0D0E"/></div>
+<div style="flex:1"><span style="display:block;margin-bottom:4px;font:500 11px Inter,sans-serif;color:#9AA1AC">Día fin</span><input type="number" min="1" max="31" value="{{ calForm.to }}" onChange="{{ setCalTo }}" style="width:100%;box-sizing:border-box;border:1px solid #E4E7EC;border-radius:9px;padding:9px 10px;font:500 13px Inter,sans-serif;color:#0C0D0E"/></div>
+</div>
+<div style="margin-bottom:10px"><span style="display:block;margin-bottom:4px;font:500 11px Inter,sans-serif;color:#9AA1AC">Título</span><input type="text" placeholder="p. ej. Cumpleaños de Ana" value="{{ calForm.label }}" onChange="{{ setCalLabel }}" style="width:100%;box-sizing:border-box;border:1px solid #E4E7EC;border-radius:9px;padding:9px 10px;font:500 13px Inter,sans-serif;color:#0C0D0E"/></div>
+<div style="margin-bottom:18px">
+<span style="display:block;margin-bottom:6px;font:500 11px Inter,sans-serif;color:#9AA1AC">Etiqueta</span>
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<sc-for list="{{ calTagOptions }}" as="t" hint-placeholder-count="4">
+<span onClick="{{ t.pick }}" style="display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;cursor:pointer;background:{{ t.bg }};border:1.5px solid {{ t.border }}"><span style="width:7px;height:7px;border-radius:999px;background:{{ t.color }};flex:none"></span><span style="font:600 12px Inter,sans-serif;color:{{ t.color }}">{{ t.label }}</span></span>
+</sc-for>
+</div>
+</div>
+<div style="display:flex;gap:8px">
+<sc-if value="{{ calForm.id }}"><span onClick="{{ removeCalEvent }}" style="flex:none;display:flex;align-items:center;justify-content:center;padding:0 16px;height:42px;border-radius:12px;background:#FDEEE9;color:#C9502A;font:600 13px Inter,sans-serif;cursor:pointer">Eliminar</span></sc-if>
+<span onClick="{{ saveCalEvent }}" style="flex:1;display:flex;align-items:center;justify-content:center;height:42px;border-radius:12px;background:#1B76FF;color:#fff;font:600 13px Inter,sans-serif;cursor:pointer">{{ calFormSaveLabel }}</span>
+</div>
+</div>
+</div>
+</sc-if>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {
+    route: "dashboard", menuOpen: false, kpiTab: "Ingresos", catTab: "Gastos", txFilter: "Todo", period: "mes",
+    calEvents: [{ id: 1, from: 2, to: 2, label: "Concierto", tag: "evento" }, { id: 2, from: 6, to: 11, label: "Viaje", tag: "viaje" }],
+    calNextId: 3, calEditorOpen: false, calForm: null,
+  };
+
+  go(route) { this.setState({ route, menuOpen: false }); }
+  money(v) { return v.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " \u20ac"; }
+
+  navVals() {
+    const R = this.state.route;
+    const mk = (key, label) => ({ key, label, go: () => this.go(key), color: R === key ? "#fff" : "rgba(255,255,255,.55)", font: (R === key ? "500 " : "300 ") + "20px Inter,sans-serif" });
+    const titles = { dashboard: "Resumen", calendar: "Calendario", investments: "Inversiones", planning: "Planificación", budgets: "Presupuestos", transactions: "Transacciones", files: "Archivos", categories: "Categorías", accounts: "Cuentas" };
+    return {
+      pageTitle: titles[R],
+      openMenu: () => this.setState({ menuOpen: true }),
+      closeMenu: () => this.setState({ menuOpen: false }),
+      menuOpen: this.state.menuOpen,
+      navGroups: [
+        { label: "Dashboard", items: [
+          mk("dashboard", "resumen"), mk("calendar", "calendario"), mk("investments", "inversiones"),
+          mk("planning", "planificación"), mk("budgets", "presupuestos"),
+        ]},
+        { label: "Data", items: [
+          mk("transactions", "transacciones"),
+          mk("files", "archivos"),
+          mk("categories", "categorías y reglas"),
+          mk("accounts", "cuentas"),
+        ]},
+      ],
+      isDashboard: R === "dashboard", isCalendar: R === "calendar", isInvestments: R === "investments",
+      isPlanning: R === "planning", isBudgets: R === "budgets", isTransactions: R === "transactions",
+      isFiles: R === "files", isCategories: R === "categories", isAccounts: R === "accounts",
+    };
+  }
+
+  dashboardVals() {
+    const P = this.state.period || "mes";
+    const off = this.state.periodOff || 0;
+    const MN = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+    const MS = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+    const f = P === "semana" ? 0.24 : P === "año" ? 9.6 : 1;
+    const m = (v) => this.money(v * f);
+    const signed = (v) => (v > 0 ? "+" : v < 0 ? "\u2212" : "") + this.money(Math.abs(v * f));
+    // navigator
+    let navLabel, cmpLabel, ref;
+    if (P === "mes") {
+      const idx = 7 + off; const y = 2026 + Math.floor(idx / 12); const mo = ((idx % 12) + 12) % 12;
+      const pm = ((mo + 11) % 12);
+      navLabel = MN[mo] + " " + y; cmpLabel = "vs " + MN[pm]; ref = MS[mo];
+    } else if (P === "semana") {
+      const d0 = new Date(Date.UTC(2026, 7, 24 + off * 7)); const d1 = new Date(+d0 + 6 * 864e5);
+      const fmt = (d) => d.getUTCDate() + " " + MS[d.getUTCMonth()];
+      navLabel = fmt(d0) + " \u2013 " + fmt(d1) + " " + d1.getUTCFullYear(); cmpLabel = "vs semana anterior"; ref = fmt(d0);
+    } else {
+      navLabel = String(2026 + off); cmpLabel = "vs " + (2025 + off); ref = String(2026 + off);
+    }
+    const kpis = [
+      { key: "Ingresos", n: 9, value: m(2962.13), cmp: "\u221218%", cmpColor: "#D9542B" },
+      { key: "Gastos", n: 88, value: m(2055.32), cmp: "\u221250%", cmpColor: "#2E9E6B" },
+      { key: "Balance", n: 97, value: m(906.81), cmp: "+277%", cmpColor: "#2E9E6B", showRing: true },
+      { key: "Transferencias", n: 14, value: signed(-100), isTransfer: true, out: m(1450), inn: m(1350) },
+      { key: "Invertido", n: 4, value: m(0), cmp: "\u2212100%", cmpColor: "#D9542B" },
+    ];
+    const active = kpis.find(k => k.key === this.state.kpiTab) || kpis[0];
+    const ai = kpis.indexOf(active);
+    // evolution bars
+    let evo, evoTitle;
+    if (P === "mes") { evoTitle = "Evolución por semana"; evo = [[10,155],[43,52],[6,12],[235,8],[4,4]].map((v,i)=>[...v,"s"+(i+1)]); }
+    else if (P === "semana") { evoTitle = "Evolución por día"; evo = [[0,22],[0,48],[2000,12],[0,9],[35,61],[0,38],[0,14]].map((v,i)=>[...v,["L","M","X","J","V","S","D"][i]]); }
+    else { evoTitle = "Evolución por mes"; evo = [2100,2400,2050,2600,2300,2900,3600,2962,0,0,0,0].map((v,i)=>[v, v ? [1900,2100,1800,2500,2050,2300,4100,2055][i] : 0, "EFMAMJJASOND"[i]]); }
+    const maxE = Math.max(...evo.flatMap(([a,b]) => [a,b])) || 1;
+    const many = evo.length > 7;
+    // balance line
+    const shapes = { mes: [76,105,108,108,107,99,20,18], semana: [96,94,30,32,26,24,22], "año": [100,92,88,70,72,60,40,30] };
+    const pts = shapes[P]; const n = pts.length;
+    const xy = pts.map((y,i) => [8 + i * (584 / (n - 1)), y]);
+    const line = "M" + xy.map(([x,y]) => x.toFixed(0) + " " + y).join(" L");
+    // heat
+    let heatCells = [], heatTitle, heatSub, heatCols = 7, heatHasHead = true, heatStats;
+    if (P === "mes") {
+      heatTitle = "Gasto por día"; heatSub = "Cuanto más oscuro, más gasto";
+      const heat = [3,5,872,4,40,12,8,6,30,22,9,4,15,14.79,60,45,18,7,33,90,21,5,60,48,12,9,70,55,30,8,40];
+      const max = Math.max(...heat); const lead = 5; // 1 ago 2026 = sábado
+      for (let i = 0; i < lead; i++) heatCells.push({ label: "", bg: "transparent", fg: "#fff", font: "400 11px Inter,sans-serif", ratio: "1", title: "" });
+      heat.forEach((v, i) => { const t = v / max, a = Math.max(0.08, Math.sqrt(t));
+        heatCells.push({ label: String(i + 1), title: (i + 1) + " ago · " + this.money(v), ratio: "1",
+          bg: "rgba(27,118,255," + a.toFixed(2) + ")", fg: a > 0.45 ? "#fff" : "#4A5160", font: "500 11px Inter,sans-serif" }); });
+      heatStats = [{ label: "Día más alto", value: this.money(872), ref: "3 ago" }, { label: "Día más bajo", value: this.money(3), ref: "1 ago" }, { label: "Promedio", value: this.money(66.3), ref: "por día" }];
+    } else if (P === "semana") {
+      heatTitle = "Gasto por día"; heatSub = "Cuanto más oscuro, más gasto";
+      const wk = [22,48,12,9,61,38,14]; const max = Math.max(...wk);
+      wk.forEach((v, i) => { const a = Math.max(0.1, v / max);
+        heatCells.push({ label: String(24 + i), sub: Math.round(v * 1) + " €", title: this.money(v), ratio: ".8",
+          bg: "rgba(27,118,255," + a.toFixed(2) + ")", fg: a > 0.45 ? "#fff" : "#4A5160", font: "600 11px Inter,sans-serif" }); });
+      heatStats = [{ label: "Día más alto", value: this.money(61), ref: "vie 28" }, { label: "Día más bajo", value: this.money(9), ref: "jue 27" }, { label: "Promedio", value: this.money(29.1), ref: "por día" }];
+    } else {
+      heatTitle = "Gasto por mes"; heatSub = "Cuanto más oscuro, más gasto"; heatCols = 4; heatHasHead = false;
+      const yr = [1900,2100,1800,2500,2050,2300,4100,2055,0,0,0,0]; const max = Math.max(...yr);
+      yr.forEach((v, i) => { const a = v ? Math.max(0.1, v / max) : 0;
+        heatCells.push({ label: MS[i], sub: v ? (v / 1000).toFixed(1).replace(".", ",") + "k" : "", title: v ? this.money(v) : "sin datos", ratio: "1.4",
+          bg: v ? "rgba(27,118,255," + a.toFixed(2) + ")" : "#F7F8FA", fg: a > 0.45 ? "#fff" : v ? "#4A5160" : "#C2C7CE", font: "600 11px Inter,sans-serif" }); });
+      heatStats = [{ label: "Mes más alto", value: this.money(4100), ref: "julio" }, { label: "Mes más bajo", value: this.money(1800), ref: "marzo" }, { label: "Promedio", value: this.money(2350.6), ref: "por mes" }];
+    }
+    const flowWord = P === "mes" ? "del mes" : P === "semana" ? "de la semana" : "del año";
+    const perWord = P === "mes" ? MN[7] : P === "semana" ? "la semana" : navLabel;
+    return {
+      navLabel, cmpLabel,
+      navPrev: () => this.setState({ periodOff: off - 1 }),
+      navNext: () => off < 0 && this.setState({ periodOff: off + 1 }),
+      navNextColor: off < 0 ? "#fff" : "rgba(255,255,255,.4)",
+      balTotal: this.money(702.14 + 906.81), balOpen: this.money(702.14),
+      movesLabel: Math.round(115 * f) + " movimientos",
+      toggleHide: () => {},
+      periods: [["mes","Mes"], ["semana","Semana"], ["año","Año"]].map(([key, label]) => ({ label, go: () => this.setState({ period: key, periodOff: 0, periodMenu: false }),
+        pressed: P === key ? "true" : "false", on: P === key,
+        bg: P === key ? "#EFF4FF" : "transparent", color: P === key ? "#1B76FF" : "#414750",
+        font: (P === key ? "600 " : "500 ") + "14px Inter,sans-serif" })),
+      periodLabel: { mes: "Mes", semana: "Semana", "año": "Año" }[P],
+      periodMenuOpen: !!this.state.periodMenu, periodMenuExpanded: this.state.periodMenu ? "true" : "false",
+      periodCaret: this.state.periodMenu ? "rotate(180deg)" : "none",
+      togglePeriodMenu: () => this.setState({ periodMenu: !this.state.periodMenu }),
+      closePeriodMenu: () => this.setState({ periodMenu: false }),
+      kpiTabs: kpis.map((k, i) => {
+        const on = i === ai;
+        return { label: k.key, go: () => this.setState({ kpiTab: k.key }), selected: on ? "true" : "false",
+          color: on ? "#0C0D0E" : "rgba(255,255,255,.82)", bg: on ? "#fff" : "transparent",
+          font: "500 12px Inter,sans-serif", filletL: on && i > 0, filletR: on };
+      }),
+      kpiCardRadius: ai === 0 ? "0 18px 18px 18px" : "18px",
+      kpiActive: { ...active, moves: Math.max(1, Math.round(active.n * f)) + (active.key === "Balance" ? " movimientos de ingreso y gasto" : " movimientos"), hasCmp: !!active.cmp, showRing: !!active.showRing, isTransfer: !!active.isTransfer },
+      evoTitle,
+      weekBars: evo.map(([a, b, label]) => ({ inH: Math.max(3, Math.round(a / maxE * 92)) + "px", outH: Math.max(3, Math.round(b / maxE * 92)) + "px", label, bw: many ? "6px" : "9px", gap: many ? "2px" : "4px" })),
+      balTitle: P === "año" ? "Balance mensual" : "Balance diario", balClose: "+" + m(906.81),
+      balLine: line, balArea: line + " L592 120 L8 120 Z",
+      balFrom: P === "mes" ? "1 " + ref : P === "semana" ? "lun " + ref : "ene", balTo: P === "mes" ? "31 " + ref : P === "semana" ? "dom" : "dic",
+      heatTitle, heatSub, heatCols, heatHasHead, heatCellsMobile: heatCells, heatStats,
+      incTotal: m(2962.13), expTotal: m(2055.32),
+      incomeBarsMobile: [
+        { name: "Sueldo", pct: "68%", w: "68%", color: "#F5C43C" },
+        { name: "Devoluciones", pct: "17%", w: "17%", color: "#3BADE0" },
+        { name: "Freelance", pct: "6,8%", w: "6.8%", color: "#8A6EDB" },
+        { name: "Inversión", pct: "5,1%", w: "5.1%", color: "#1B4FA8" },
+        { name: "Transferencias", pct: "3,8%", w: "3.8%", color: "#1B76FF" },
+      ],
+      catBarsDash: [
+        { name: "Vivienda", value: m(750.93), color: "#EC6B45", w: "100%" },
+        { name: "Otros", value: m(432.44), color: "#7F868F", w: "58%" },
+        { name: "Restaurantes", value: m(216.97), color: "#FA7A2B", w: "29%" },
+        { name: "Viajes", value: m(211.50), color: "#F5C43C", w: "28%" },
+        { name: "Súper", value: m(196.13), color: "#30A664", w: "26%" },
+        { name: "Transporte", value: m(145.93), color: "#3B8AE0", w: "19%" },
+      ],
+      flowTitle: "Flujo " + flowWord,
+      flowGroups: [
+        { label: "Entradas", total: m(3664.27), parts: [
+          { name: "Saldo anterior", value: m(702.14), color: "#C2C7CE", flex: 702 },
+          { name: "Sueldo", value: m(2014), color: "#F5C43C", flex: 2014 },
+          { name: "Devoluciones", value: m(504), color: "#3BADE0", flex: 504 },
+          { name: "Otros", value: m(444.13), color: "#8A6EDB", flex: 444 } ] },
+        { label: "Salidas", total: m(3664.27), parts: [
+          { name: "Vivienda", value: m(750.93), color: "#EC6B45", flex: 751 },
+          { name: "Otros gastos", value: m(1304.39), color: "#7F868F", flex: 1304 },
+          { name: "Queda en cuentas", value: m(1608.95), color: "#1B76FF", flex: 1609 } ] },
+      ],
+      topSub: "Top 6 de " + perWord,
+      topRows: [
+        ["Alquiler agosto", "1 ago · Vivienda", 725.5, "#C24A22", "rgba(236,107,69,.13)"],
+        ["Vuelos Lisboa", "6 ago · Viajes", 211.5, "#B98708", "rgba(255,208,39,.22)"],
+        ["Transferencia a Mateo", "12 ago · Otros", 180, "#656C75", "rgba(127,134,143,.13)"],
+        ["El Corte Inglés", "15 ago · Compras", 96.4, "#4F4FB5", "rgba(110,110,219,.12)"],
+        ["La Tagliatella", "20 ago · Restaurantes", 64.8, "#B4521A", "rgba(250,122,43,.13)"],
+        ["Mercadona", "23 ago · Súper", 62.3, "#217A49", "rgba(48,166,100,.12)"],
+      ].map(([desc, meta, v, dot, soft], i, arr) => ({ rank: i + 1, desc, meta, amount: this.money(v), dot, soft, border: i === arr.length - 1 ? "0" : "1px solid #F3F5F9" })),
+      dashAccounts: [
+        { name: "Revolut · Personal", moves: 43, balance: "512,44 \u20ac", bg: "#EFF1F6", fg: "#5A6069" },
+        { name: "Revolut · Joint", moves: 69, balance: "1.021,75 \u20ac", bg: "#EFF4FF", fg: "#1B76FF" },
+        { name: "Santander · Personal", moves: 3, balance: "74,76 \u20ac", bg: "#FDF3E3", fg: "#B98708" },
+      ],
+    };
+  }
+
+  sectionVals() {
+    const P = this.state.period || "mes";
+    const off = this.state.periodOff || 0;
+    const f = P === "semana" ? 0.24 : P === "año" ? 9.6 : 1;
+    const m = (v) => this.money(v * f);
+    const MN = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+    const MS = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+    const monName = MN[((7 + off) % 12 + 12) % 12], prevName = MN[((6 + off) % 12 + 12) % 12];
+    const year = P === "año" ? 2026 + off : 2026;
+    const ICO = {
+      home: "m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM9 22V12h6v10",
+      plane: "M17.8 19.2 16 11l3.5-3.5a2.1 2.1 0 0 0-3-3L13 8 4.8 6.2a1 1 0 0 0-.9 1.7l5.1 3.6-2 2H4l-1 1 3.3 1.4L7.7 19 9 18v-3l2-2 3.6 5.1a1 1 0 0 0 1.7-.9Z",
+      dots: "M13 12a1 1 0 1 1-2 0 1 1 0 0 1 2 0M20 12a1 1 0 1 1-2 0 1 1 0 0 1 2 0M6 12a1 1 0 1 1-2 0 1 1 0 0 1 2 0",
+      fork: "M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7",
+      cart: "M8 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2M19 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2M2 3h2l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 7H5",
+      car: "M19 17h2v-5l-2-5H5L3 12v5h2m2 0h8M7 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0M15 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
+      brief: "M20 7h-3V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2",
+      swap: "M7 7h13M17 4l3 3-3 3M17 17H4M7 14l-3 3 3 3",
+      sub: "m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3",
+      undo: "M3 7v6h6M3 13a9 9 0 1 0 3-7.7",
+    };
+    const seg = (list, cur, key) => list.map(([k, label]) => ({ label, pressed: cur === k ? "true" : "false",
+      go: () => this.setState({ [key]: k }), bg: cur === k ? "#fff" : "transparent", color: cur === k ? "#0C0D0E" : "#6B7280",
+      font: (cur === k ? "600 " : "500 ") + "11.5px Inter,sans-serif", shadow: cur === k ? "0 1px 2px rgba(16,24,40,.08)" : "none" }));
+    // evolution
+    let evo, evoTitle = "Evolución por semana", evoSub = "";
+    if (P === "mes") evo = [[10,155],[43,52],[6,12],[235,8],[4,4]].map((v,i)=>[...v,"sem " + (i+1)]);
+    else if (P === "semana") { evoSub = "Por día · esta semana"; evo = [[0,22],[0,48],[2000,12],[0,9],[35,61],[0,38],[0,14]].map((v,i)=>[...v,["L","M","X","J","V","S","D"][i]]); }
+    else { evoTitle = "Evolución por mes"; evoSub = "Por mes · este año"; evo = [2100,2400,2050,2600,2300,2900,3600,2962,0,0,0,0].map((v,i)=>[v, v ? [1900,2100,1800,2500,2050,2300,4100,2055][i] : 0, MS[i].slice(0,1).toUpperCase()]); }
+    const maxE = Math.max(...evo.flatMap(([a,b]) => [a,b])) || 1, many = evo.length > 7;
+    // balance
+    const shapes = { mes: [76,105,108,108,107,99,20,18], semana: [96,94,30,32,26,24,22], "año": [110,96,90,74,70,58,36,24] };
+    const pts = shapes[P], n = pts.length, xy = pts.map((y,i) => [8 + i * (584 / (n - 1)), y]);
+    const line = "M" + xy.map(([x,y]) => x.toFixed(0) + " " + y).join(" L");
+    // heat
+    const hm = this.state.heatMode || "expense";
+    const HM = { expense: P === "año" ? "Gasto por mes" : "Gasto por día", income: P === "año" ? "Ingresos por mes" : "Ingresos por día", count: P === "año" ? "Transacciones por mes" : "Transacciones por día" };
+    const fmtV = (v) => hm === "count" ? String(Math.round(v)) : this.money(v);
+    let cells = [], heatCols = 7, heatHasHead = true, stats;
+    const shade = (a) => "rgba(27,118,255," + a.toFixed(2) + ")";
+    if (P !== "año") {
+      const exp = P === "mes" ? [3,5,872,4,40,12,8,6,30,22,9,4,15,14.79,60,45,18,7,33,90,21,5,60,48,12,9,70,55,30,8,40] : [22,48,12,9,61,38,14];
+      const inc = exp.map((v,i) => i === (P === "mes" ? 27 : 2) ? 2000 : i % 9 === 4 ? 35 : 0);
+      const cnt = exp.map((v,i) => (i * 7 % 5) + (v > 30 ? 3 : 1));
+      const data = hm === "income" ? inc : hm === "count" ? cnt : exp;
+      const max = Math.max(...data) || 1, first = P === "mes" ? 1 : 24, lead = P === "mes" ? 5 : 0;
+      for (let i = 0; i < lead; i++) cells.push({ label: "", bg: "transparent", fg: "#fff", font: "400 11px Inter,sans-serif", ratio: "1", title: "" });
+      data.forEach((v, i) => { const t = v / max;
+        cells.push({ label: String(first + i), title: (first + i) + " " + MS[7] + " · " + fmtV(v), ratio: "1",
+          bg: v ? shade(0.12 + 0.88 * Math.sqrt(t)) : "#F7F8FA", fg: v && t > 0.2 ? "#fff" : v ? "#1B4FA8" : "#C2C7CE",
+          font: (v ? "500 " : "400 ") + "11px Inter,sans-serif" }); });
+      const nz = data.map((v,i)=>[v,i]).filter(([v])=>v>0); const hi = nz.reduce((a,b)=>b[0]>a[0]?b:a), lo = nz.reduce((a,b)=>b[0]<a[0]?b:a);
+      stats = [{ label: "Máximo", value: fmtV(hi[0]), ref: "Día " + (first + hi[1]) }, { label: "Mínimo", value: fmtV(lo[0]), ref: "Día " + (first + lo[1]) },
+        { label: "Promedio diario", value: fmtV(data.reduce((a,b)=>a+b,0) / data.length), ref: "" }];
+    } else {
+      heatCols = 4; heatHasHead = false;
+      const exp = [1900,2100,1800,2500,2050,2300,4100,2055,0,0,0,0], inc = [2100,2400,2050,2600,2300,2900,3600,2962,0,0,0,0], cnt = [96,104,88,120,101,110,140,115,0,0,0,0];
+      const data = hm === "income" ? inc : hm === "count" ? cnt : exp; const max = Math.max(...data);
+      data.forEach((v, i) => { const t = v / max;
+        cells.push({ label: MS[i], title: MN[i] + " · " + (v ? fmtV(v) : "sin datos"), ratio: "1.5",
+          bg: v ? shade(0.12 + 0.88 * t) : "#F7F8FA", fg: v && t > 0.45 ? "#fff" : v ? "#1B4FA8" : "#C2C7CE", font: (v ? "500 " : "400 ") + "11px Inter,sans-serif" }); });
+      const nz = data.map((v,i)=>[v,i]).filter(([v])=>v>0); const hi = nz.reduce((a,b)=>b[0]>a[0]?b:a), lo = nz.reduce((a,b)=>b[0]<a[0]?b:a);
+      stats = [{ label: "Máximo", value: fmtV(hi[0]), ref: MN[hi[1]] }, { label: "Mínimo", value: fmtV(lo[0]), ref: MN[lo[1]] },
+        { label: "Promedio mensual", value: fmtV(nz.reduce((a,[v])=>a+v,0) / nz.length), ref: "" }];
+    }
+    // income donut
+    const inc = [["Sueldo",2014,"#F5C43C"],["Devoluciones",504,"#3BADE0"],["Freelance",201,"#8A6EDB"],["Inversión",151,"#1B4FA8"],["Transferencias",92.13,"#1B76FF"]];
+    const incSum = inc.reduce((a,[,v])=>a+v,0), Cc = 2 * Math.PI * 67, gap = 3; let acc = 0;
+    const incArcs = inc.map(([name,v,color]) => { const len = v / incSum * Cc; const arc = { color, dash: Math.max(0.5, len - gap).toFixed(1) + " " + Cc.toFixed(1), offset: (-acc).toFixed(1) }; acc += len; return arc; });
+    const pct = (x) => { const p = x * 100; return (p < 10 ? (Math.round(p * 10) / 10).toString().replace(".", ",") : Math.round(p)) + "%"; };
+    // treemap
+    const tmm = this.state.tmMode || "share";
+    const CAT = [["Vivienda",750.93,"#C24A22","rgba(236,107,69,.13)","#B0765F","37%","↑ 12%",true],["Otros",432.44,"#656C75","rgba(127,134,143,.13)","#7F868F","21%","↓ 34%",false],
+      ["Restaurantes",216.97,"#B4521A","rgba(250,122,43,.13)","#B4774F","11%","↑ 8%",true],["Viajes",211.5,"#8A6A06","rgba(255,208,39,.22)","#9A7F2E","10%","↓ 79%",false],["Súper",196.13,"#217A49","rgba(48,166,100,.12)","#4F8A69","9,5%","↓ 46%",false],
+      ["Transporte",145.93,"#2E6FB8","rgba(59,138,224,.12)","#5C86B6","7,1%","↓ 67%",false],["Compras",77.97,"#4F4FB5","rgba(110,110,219,.12)","#7676B8","3,8%","↑ 59%",true],["Ocio",13.45,"#7A4FB5","rgba(140,90,210,.12)","#8C73AE","0,7%","↓ 24%",false],["Suscr.",10,"#5344A6","rgba(110,91,203,.12)","#7A70B0","0,5%","↓ 3%",false]];
+    const tile = (c, size, pad, showName, justify) => ({ name: c[0], value: m(c[1]), flex: Math.round(c[1]), color: c[2], soft: c[3], label: c[4], size, pad, showName, justify,
+      sub: tmm === "share" ? c[5] : c[6], showSub: true, subColor: tmm === "share" ? "rgba(12,13,14,.42)" : (c[7] ? "#C9502A" : "#1F7A45") });
+    const tmRows = [
+      { h: "118px", tiles: [tile(CAT[0], "22px", "12px 13px", true, "flex-end"), tile(CAT[1], "17px", "12px 13px", true, "flex-end")] },
+      { h: "88px", tiles: [tile(CAT[2], "14px", "10px 11px", true, "flex-end"), tile(CAT[3], "14px", "10px 11px", true, "flex-end"), tile(CAT[4], "14px", "10px 11px", true, "flex-end")] },
+      { h: "58px", tiles: CAT.slice(5).map(c => ({ ...tile(c, "12px", "8px 9px", true, "center"), flex: 1, showSub: false })) },
+    ];
+    // sankey
+    const L1 = [["Sueldo",2014,"#F5C43C"],["Devoluciones",504,"#3BADE0"],["Otros",444.13,"#8A6EDB"],["Saldo inicial",702.14,"#C2C7CE"]];
+    const L2 = [["Joint",1980,"#1B76FF"],["Personal",1480,"#5A6069"],["Santander",204.27,"#B98708"]];
+    const L3 = [["Vivienda",750.93,"#EC6B45"],["Otros",432.44,"#7F868F"],["Restaur.",216.97,"#FA7A2B"],["Viajes",211.5,"#F5C43C"],["Resto",443.48,"#30A664"],["Queda",1608.95,"#1B76FF"]];
+    const tot = L1.reduce((a,[,v])=>a+v,0), H = 230, top = 20, gapN = 6, xs = [0, 165, 334], wN = 6;
+    const layout = (col, x) => { const sc = (H - top - gapN * (col.length - 1)) / tot; let y = top; return col.map(([name,v,color]) => { const h = Math.max(3, v * sc); const nd = { name, v, color, x, y, h, cur: y }; y += h + gapN; return nd; }); };
+    const N1 = layout(L1, xs[0]), N2 = layout(L2, xs[1]), N3 = layout(L3, xs[2]);
+    const band = (a, b, v, color) => { const h1 = v / a.v * a.h, h2 = v / b.v * b.h; const x0 = a.x + wN, x1 = b.x, cx = (x0 + x1) / 2;
+      const y0 = a.cur, y1 = b.cur; a.cur += h1; b.cur2 = (b.cur2 ?? b.y); const yb = b.cur2; b.cur2 += h2;
+      return { color, d: `M${x0} ${y0} C${cx} ${y0} ${cx} ${yb} ${x1} ${yb} L${x1} ${yb + h2} C${cx} ${yb + h2} ${cx} ${y0 + h1} ${x0} ${y0 + h1} Z` }; };
+    const links = [];
+    N1.forEach(a => N2.forEach(b => links.push(band(a, b, a.v * b.v / tot, a.color))));
+    N2.forEach(a => { a.cur = a.y; N3.forEach(b => links.push(band(a, b, a.v * b.v / tot, b.color))); });
+    const lbl = (nd, side) => ({ name: nd.name, val: this.money(nd.v * f).replace(",00", ""), color: nd.color, x: nd.x, y: nd.y.toFixed(1), w: wN, h: nd.h.toFixed(1),
+      tx: side === "l" ? nd.x + wN + 4 : side === "r" ? nd.x - 4 : nd.x + wN / 2, ty: (side === "m" ? nd.y - 3 : nd.y + nd.h / 2 + 3).toFixed(1), anchor: side === "l" ? "start" : side === "r" ? "end" : "middle" });
+    const skNodes = [...N1.map(x => lbl(x, "l")), ...N2.map(x => lbl(x, "l")), ...N3.map(x => lbl(x, "r"))];
+    // essential
+    const essOpen = this.state.essOpen || null;
+    const essCats = { essential: [["Vivienda",750.93,"#EC6B45"],["Súper",196.13,"#30A664"],["Transporte",145.93,"#3B8AE0"]], discretionary: [["Restaurantes",216.97,"#FA7A2B"],["Viajes",211.5,"#F5C43C"],["Compras",77.97,"#6E6EDB"],["Ocio",13.45,"#8C5AD2"]] };
+    const eSum = 1092.99, dSum = 520.39, ePct = Math.round(eSum / (eSum + dSum) * 100);
+    const tog = (k) => () => this.setState({ essOpen: essOpen === k ? null : k });
+    // top + tx
+    const topBase = [["Alquiler agosto","1 ago · Vivienda",725.5,"#C24A22","rgba(236,107,69,.13)",ICO.home],["Vuelos Lisboa","6 ago · Viajes",211.5,"#8A6A06","rgba(255,208,39,.22)",ICO.plane],
+      ["Transferencia a Mateo","12 ago · Otros",180,"#656C75","rgba(127,134,143,.13)",ICO.dots],["El Corte Inglés","15 ago · Compras",96.4,"#4F4FB5","rgba(110,110,219,.12)",ICO.cart],
+      ["La Tagliatella","20 ago · Restaurantes",64.8,"#B4521A","rgba(250,122,43,.13)",ICO.fork]];
+    const txBase = [["OXIGENT TECHNOLOGIES","Revolut · Personal · 28 ago",2000,"Sueldo","#B98708","#FDF3E3",ICO.brief],["prueba de transferencia padres","Revolut · Joint · 25 ago",500,"Devoluciones","#2E6FB8","#EAF2FC",ICO.undo],
+      ["Transfer to IGNACIO RODRIGUEZ","Revolut · Personal · 15 ago",-100,"A mí mismo","#5A6069","#EFF1F6",ICO.swap],["Decathlon","Revolut · Joint · 15 ago",-77.97,"Compras","#4F4FB5","rgba(110,110,219,.12)",ICO.cart],
+      ["Mercadona","Revolut · Joint · 15 ago",-42.3,"Súper","#217A49","rgba(48,166,100,.12)",ICO.cart],["Vodafone","Revolut · Personal · 15 ago",-10,"Suscripciones","#5344A6","rgba(110,91,203,.12)",ICO.sub],
+      ["Carrefour","Revolut · Joint · 14 ago",-4.99,"Súper","#217A49","rgba(48,166,100,.12)",ICO.cart],["Voltio, Madrid","Revolut · Personal · 13 ago",-10.1,"Transporte","#2E6FB8","rgba(59,138,224,.12)",ICO.car]];
+    const accSub = { mes: "Saldo a fin de mes", semana: "Saldo a fin de semana", "año": "Saldo a fin de año" }[P];
+    return {
+      accSub, evoTitle, evoSub,
+      weekBars: evo.map(([a, b, label]) => ({ inH: Math.max(3, Math.round(a / maxE * 100)) + "px", outH: Math.max(3, Math.round(b / maxE * 100)) + "px", label, bw: many ? "6px" : P === "semana" ? "8px" : "10px", gap: many ? "2px" : "4px" })),
+      balTitle: P === "año" ? "Balance mensual" : "Balance diario",
+      balSub: P === "año" ? "Balance neto acumulado durante " + year : "Cómo evolucionó tu saldo durante " + (P === "mes" ? monName : "la semana"),
+      balClose: "+" + m(906.81), balLine: line, balArea: line + " L592 130 L8 130 Z",
+      balFrom: P === "mes" ? "1 " + MS[7] : P === "semana" ? "lun 24" : "ene", balTo: P === "mes" ? "31 " + MS[7] : P === "semana" ? "dom 30" : "dic",
+      heatTitle: HM[hm], heatModes: seg([["expense","Gastos"],["income","Ingresos"],["count","Actividad"]], hm, "heatMode"),
+      heatCols, heatHasHead, heatCellsMobile: cells, heatStats: stats,
+      incArcs, incTotal: m(incSum), incLegend: inc.map(([name,v,color]) => ({ name, color, pct: pct(v / incSum) })),
+      tmModes: seg([["share","peso"],["cmp","vs. " + prevName]], tmm, "tmMode"), tmRows,
+      showSankey: P !== "semana", skH: H + 4, skLinks: links, skNodes,
+      showEssential: P !== "mes", essPctE: ePct, essPctD: 100 - ePct, essToggleE: tog("essential"), essToggleD: tog("discretionary"),
+      essBuckets: [["essential","Esencial",eSum,"#C6CBD3"],["discretionary","Opcional",dSum,"#F5B83D"]].map(([k,label,v,dot]) => ({ label, dot, amount: m(v), go: tog(k), open: essOpen === k ? "true" : "false", bg: essOpen === k ? "#EFF4FF" : "#F7F8FA" })),
+      essOpen: !!essOpen, essCats: essOpen ? essCats[essOpen].map(([name,v,color]) => ({ name, color, value: m(v) })) : [],
+      topSub: P === "año" ? "Top 5 del año" : P === "semana" ? "Top 5 de la semana" : "Top 5 del mes",
+      topRows: topBase.map(([desc, meta, v, dot, soft, icon], i, arr) => ({ rank: i + 1, desc, meta, amount: this.money(v), dot, soft, icon, border: i === arr.length - 1 ? "0" : "1px solid #F3F5F9" })),
+      txDash: txBase.map(([desc, meta, v, cat, dot, soft, icon], i, arr) => ({ desc, meta, cat, dot, soft, icon,
+        amount: (v > 0 ? "+" : "\u2212") + this.money(Math.abs(v)), color: cat === "A mí mismo" ? "#8A919C" : v > 0 ? "#2E9E6B" : "#D9542B", border: i === arr.length - 1 ? "0" : "1px solid #EEF0F4" })),
+      goTransactions: () => this.go("transactions"),
+      dashAccounts: [
+        { name: "Revolut · Personal", moves: 43, balance: "512,44 \u20ac", bg: "#EFF1F6", fg: "#5A6069" },
+        { name: "Revolut · Joint", moves: 69, balance: "1.021,75 \u20ac", bg: "#EFF4FF", fg: "#1B76FF" },
+        { name: "Santander · Personal", moves: 3, balance: "74,76 \u20ac", bg: "#FDF3E3", fg: "#B98708", border: "0" },
+      ].map(a => ({ border: "1px solid #F3F5F9", ...a })),
+    };
+  }
+
+  calendarVals() {
+    const TAGS = {
+      evento: { label: "Evento", color: "#1B76FF", bg: "#EFF4FF", border: "#CFE0FF" },
+      viaje: { label: "Viaje", color: "#7C5CFC", bg: "#F1EEFF", border: "#DAD0FF" },
+      cumple: { label: "Cumpleaños", color: "#D9428C", bg: "#FDEAF1", border: "#F6CBE0" },
+      recordatorio: { label: "Recordatorio", color: "#B98708", bg: "#FDF3E3", border: "#F3E0AE" },
+    };
+    const events = this.state.calEvents;
+    const evByDay = {};
+    events.forEach(e => { for (let d = e.from; d <= e.to; d++) evByDay[d] = { tag: TAGS[e.tag], id: e.id }; });
+    const openEditor = (draft) => this.setState({ calEditorOpen: true, calForm: draft });
+    const emptyForm = () => ({ id: null, from: "1", to: "1", label: "", tag: "evento" });
+    const cells = [];
+    for (let k = 0; k < 35; k++) {
+      const day = k - 4;
+      const inMonth = day >= 1 && day <= 31;
+      const label = inMonth ? day : day < 1 ? 27 + (day + 4) : day - 31;
+      const ev = inMonth ? evByDay[day] : null;
+      cells.push({
+        day: String(label), font: inMonth ? "600 11px Inter,sans-serif" : "400 11px Inter,sans-serif",
+        color: inMonth ? "#0C0D0E" : "#C7CCD4", bg: inMonth ? (ev ? ev.tag.bg : "#fff") : "#FBFCFE",
+        dot: ev ? ev.tag.color : "", cursor: inMonth ? "pointer" : "default",
+        click: !inMonth ? null : ev ? () => openEditor({ ...events.find(e => e.id === ev.id) }) : () => openEditor({ ...emptyForm(), from: String(day), to: String(day) }),
+      });
+    }
+    const form = this.state.calForm;
+    const setForm = (patch) => this.setState({ calForm: { ...this.state.calForm, ...patch } });
+    return {
+      weekLetters: ["L", "M", "X", "J", "V", "S", "D"],
+      calCells: cells,
+      calEventRows: events.slice().sort((a, b) => a.from - b.from).map(e => ({
+        label: e.label, color: TAGS[e.tag].color, tagLabel: TAGS[e.tag].label,
+        range: e.from === e.to ? "ago. " + e.from : "ago. " + e.from + "\u2013" + e.to,
+        edit: () => openEditor({ ...e, from: String(e.from), to: String(e.to) }),
+      })),
+      calTagOptions: Object.keys(TAGS).map(key => ({ key, label: TAGS[key].label, color: TAGS[key].color,
+        bg: form && form.tag === key ? TAGS[key].bg : "#fff", border: form && form.tag === key ? TAGS[key].border : "#E4E7EC",
+        pick: () => setForm({ tag: key }) })),
+      calEditorOpen: this.state.calEditorOpen,
+      calForm: form || emptyForm(),
+      calFormTitle: form && form.id ? "Editar etiqueta" : "Nueva etiqueta",
+      calFormSaveLabel: form && form.id ? "Guardar cambios" : "Añadir etiqueta",
+      openCalEditor: () => openEditor(emptyForm()),
+      closeCalEditor: () => this.setState({ calEditorOpen: false, calForm: null }),
+      stopProp: (e) => e.stopPropagation(),
+      setCalFrom: (e) => setForm({ from: e.target.value }),
+      setCalTo: (e) => setForm({ to: e.target.value }),
+      setCalLabel: (e) => setForm({ label: e.target.value }),
+      removeCalEvent: () => { const f = this.state.calForm; this.setState({ calEvents: this.state.calEvents.filter(x => x.id !== f.id), calEditorOpen: false, calForm: null }); },
+      saveCalEvent: () => {
+        const f = this.state.calForm;
+        if (!f || !f.label.trim()) return;
+        const from = Math.max(1, Math.min(31, parseInt(f.from, 10) || 1));
+        const to = Math.max(from, Math.min(31, parseInt(f.to, 10) || from));
+        if (f.id) this.setState({ calEvents: this.state.calEvents.map(e => e.id === f.id ? { ...e, from, to, label: f.label.trim(), tag: f.tag } : e), calForm: null, calEditorOpen: false });
+        else this.setState(s => ({ calEvents: [...s.calEvents, { id: s.calNextId, from, to, label: f.label.trim(), tag: f.tag }], calNextId: s.calNextId + 1, calForm: null, calEditorOpen: false }));
+      },
+    };
+  }
+
+  txVals() {
+    const CAT = { Sueldo: ["#B98708", "#FDF3E3"], Compras: ["#4F4FB5", "rgba(110,110,219,.12)"], Súper: ["#217A49", "rgba(48,166,100,.12)"],
+      Suscripciones: ["#5344A6", "rgba(110,91,203,.12)"], Transporte: ["#2E6FB8", "rgba(59,138,224,.12)"], Otros: ["#656C75", "rgba(127,134,143,.12)"] };
+    const raw = [["28/08", "OXIGENT TECHNOLOGIES", "Sueldo", 2000], ["15/08", "Decathlon", "Compras", -77.97], ["15/08", "Mercadona", "Súper", -42.3],
+      ["15/08", "Vodafone", "Suscripciones", -10], ["14/08", "Carrefour", "Súper", -4.99], ["14/08", "Compra Sbb Cff Ffs Mobile", "Transporte", -7.71],
+      ["13/08", "Bizum: AGENCIA ESTATAL", "Otros", -14.44], ["13/08", "Mercadona", "Súper", -24.5]];
+    const filter = this.state.txFilter;
+    const rows = raw.filter(([, , cat, v]) => filter === "Todo" || (filter === "Ingresos" ? v > 0 : v < 0));
+    return {
+      txFilters: ["Todo", "Ingresos", "Gastos"].map(label => ({ label, go: () => this.setState({ txFilter: label }),
+        bg: filter === label ? "#1B76FF" : "#fff", color: filter === label ? "#fff" : "#5A6069", border: filter === label ? "#1B76FF" : "#E4E7EC",
+        font: (filter === label ? "600 " : "500 ") + "12.5px Inter,sans-serif" })),
+      txMobileRows: rows.map(([date, desc, cat, v]) => ({ date, desc, cat, catColor: CAT[cat][0], catBg: CAT[cat][1],
+        amount: (v > 0 ? "+" : "") + this.money(v), amountColor: v > 0 ? "#1F7A45" : "#0C0D0E" })),
+    };
+  }
+
+  investVals() {
+    const pos = [["Vanguard FTSE All-World", 7736.61, 42, 18.2, "#1B76FF"], ["iShares Core S&P 500", 4420.92, 24, 21.4, "#5191FF"],
+      ["Bonos globales agregados", 2394.67, 13, 1.8, "#8FB9FF"], ["MSCI Emerging Markets", 2026.26, 11, 4.1, "#30A664"],
+      ["Bitcoin", 1105.23, 6, -7.3, "#F5C43C"], ["Liquidez pendiente", 736.81, 4, 0, "#C7CCD4"]];
+    return {
+      invTotal: this.money(18420.5), invReturn: "+21,4%",
+      invPosMobile: pos.map(([n, v, s, r]) => ({ name: n, value: this.money(v), w: s + "%",
+        color: pos.find(p => p[0] === n)[4], ret: (r > 0 ? "+" : r < 0 ? "\u2212" : "") + Math.abs(r).toFixed(1).replace(".", ",") + "%",
+        retColor: r > 0 ? "#1F7A45" : r < 0 ? "#C9502A" : "#9AA1AC" })),
+    };
+  }
+
+  planVals() {
+    const goals = [["Fondo de emergencia", 6000, 4080, "mar 2027", "#1B76FF"], ["Viaje a Japón", 3500, 1435, "jun 2027", "#30A664"], ["Entrada piso", 40000, 4800, "2031", "#F5C43C"]];
+    return { planGoalsMobile: goals.map(([n, t, s, eta, c]) => ({ name: n, target: this.money(t), saved: this.money(s), eta, color: c, pct: Math.round((s / t) * 100) + "%", w: Math.round((s / t) * 100) + "%" })) };
+  }
+
+  budgetVals() {
+    const rows = [["Vivienda", 800, 750.93, "#EC6B45"], ["Otros", 450, 432.44, "#7F868F"], ["Restaurantes", 180, 216.97, "#FA7A2B"],
+      ["Viajes", 300, 211.5, "#F5C43C"], ["Súper", 250, 196.13, "#30A664"], ["Transporte", 150, 145.93, "#3B8AE0"],
+      ["Compras", 150, 77.97, "#6E6EDB"], ["Ocio", 80, 13.45, "#C264D9"], ["Suscripciones", 40, 10, "#6E5BCB"]];
+    return { bdgRowsMobile: rows.map(([n, b, s, c]) => { const p = s / b, over = p > 1;
+      return { name: n, budget: this.money(b), spent: this.money(s), color: over ? "#D9542B" : c,
+        w: Math.min(100, Math.round(p * 100)) + "%", pct: Math.round(p * 100), pctColor: over ? "#C9502A" : p > 0.9 ? "#B98708" : "#9AA1AC" }; }) };
+  }
+
+  catVals() {
+    const tab = this.state.catTab;
+    const tabs = ["Gastos", "Ingresos", "Transferencias"].map(label => ({ label, go: () => this.setState({ catTab: label }),
+      bg: tab === label ? "#fff" : "transparent", color: tab === label ? "#1B76FF" : "#5A6069",
+      font: (tab === label ? "600 " : "500 ") + "12.5px Quicksand,sans-serif" }));
+    const sets = {
+      Gastos: [["Vivienda", "#EC6B45", 2, "\"alquiler\""], ["Súper", "#30A664", 1, "\"mercadona\""], ["Restaurantes", "#FA7A2B", 0, "\"pizzeria\""],
+        ["Transporte", "#3B8AE0", 0, "\"sbb\""], ["Ocio", "#C264D9", 0, "\"cinepolis\""], ["Compras", "#6E6EDB", 0, "\"decathlon\""]],
+      Ingresos: [["Sueldo", "#B98708", 1, "\"oxigent\""], ["Freelance", "#8A6EDB", 0, "\"factura\""], ["Devoluciones", "#3BADE0", 0, "\"reembolso\""]],
+      Transferencias: [["A mí mismo", "#5A6069", 1, "\"to myself\""], ["A inversión", "#1B76FF", 0, "\"broker\""]],
+    };
+    return { catTabsMobile: tabs, catListMobile: sets[tab].map(([n, c, r, ex]) => ({ name: n, color: c, rules: r === 1 ? "1 regla" : r + " reglas", example: "p. ej. " + ex, rulesColor: r > 0 ? "#5A6069" : "#B4BAC3" })) };
+  }
+
+  fileVals() {
+    const files = [["Revolut_Joint_2026-08.csv", "Revolut · Joint", 69, "En revisión", "#B98708", "#FDF3E3"],
+      ["Revolut_Personal_2026-08.csv", "Revolut · Personal", 43, "Procesado", "#1F7A45", "#E9F7EF"],
+      ["Santander_2025-12.xlsx", "Santander · Personal", 27, "Procesado", "#1F7A45", "#E9F7EF"]];
+    return { dataFilesMobile: files.map(([n, acc, rows, st, c, bg]) => ({ name: n, acc, rows: rows + " filas", status: st, stColor: c, stBg: bg,
+      ext: n.endsWith(".csv") ? "CSV" : "XLS", extColor: n.endsWith(".csv") ? "#1B76FF" : "#217A49", extBg: n.endsWith(".csv") ? "#EFF4FF" : "rgba(48,166,100,.12)" })) };
+  }
+
+  accountVals() {
+    const rows = [["Revolut · Personal", "Cuenta corriente", "EUR", "4821", "#EFF1F6", "#5A6069"], ["Revolut · Joint", "Cuenta corriente", "EUR", "1032", "#EFF4FF", "#1B76FF"], ["Santander · Personal", "Cuenta de ahorro", "EUR", "7765", "#FDF3E3", "#B98708"]];
+    return { accountRowsMobile: rows.map(([name, type, currency, last4, bg, fg]) => ({ name, type, currency, last4, bg, fg })) };
+  }
+
+  renderVals() {
+    return { ...this.navVals(), ...this.dashboardVals(), ...this.sectionVals(), ...this.calendarVals(), ...this.txVals(), ...this.investVals(), ...this.planVals(), ...this.budgetVals(), ...this.catVals(), ...this.fileVals(), ...this.accountVals() };
+  }
+}
+</script>
+</body>
+</html>

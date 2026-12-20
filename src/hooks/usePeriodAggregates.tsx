@@ -68,6 +68,8 @@ export interface PeriodAggregates {
   transfersIn: number;
   transfersOut: number;
   transfersNet: number;
+  incomeCount: number;
+  expenseCount: number;
   volatility: number;
   volatilityLevel: "steady" | "moderate" | "erratic";
   isLoading: boolean;
@@ -302,6 +304,9 @@ export function usePeriodAggregates({
   transfersOut = round2(transfersOut);
   const transfersNet = round2(transfersIn - transfersOut);
 
+  const incomeCount = (agg?.income_categories ?? []).reduce((s, r) => s + Number(r.tx_count), 0);
+  const expenseCount = (agg?.expense_categories ?? []).reduce((s, r) => s + Number(r.tx_count), 0);
+
   const spendPoints = granularity === "month"
     ? dailyTotals.map((d) => d.expenses)
     : (subBreakdown as any[]).map((p: any) => p.spend);
@@ -318,6 +323,8 @@ export function usePeriodAggregates({
     transfersIn,
     transfersOut,
     transfersNet,
+    incomeCount,
+    expenseCount,
     volatility,
     volatilityLevel,
     isLoading,

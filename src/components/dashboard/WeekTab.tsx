@@ -14,6 +14,7 @@ import { CategoryChart } from "@/components/dashboard/CategoryChart";
 import { TopExpensesCard } from "@/components/dashboard/TopExpensesCard";
 import { FixedVsDiscretionaryCard } from "@/components/dashboard/FixedVsDiscretionaryCard";
 import { TransactionTable } from "@/components/dashboard/TransactionTable";
+import { MobileKpiTabs } from "@/components/dashboard/MobileKpiTabs";
 import { DASHBOARD_GRID, KPI_LEFT_GRID, KPI_RIGHT_GRID } from "@/components/dashboard/kpiGridLayout";
 
 import { useTransactions } from "@/hooks/useTransactions";
@@ -30,6 +31,7 @@ export function WeekTab() {
   const { t, i18n } = useTranslation("dashboard");
   const { monthlyData: weeklyData, isLoading: isDashLoading } = useDashboardData({ granularity: "week" });
   const { formatCurrency, formatNumber } = useLocalization();
+  const lang = i18n.language;
   const { preferences, isLoading: prefsLoading } = useUserPreferences();
   const { convertAmount } = useExchangeRates("EUR");
   const { selectedPeriod, setSelectedPeriod, setAvailablePeriods, setOpeningBalance, setTransactionCount } = usePeriodSelection();
@@ -107,6 +109,22 @@ export function WeekTab() {
     return latest.date.slice(0, 7);
   }, [transactions, selectedWeek]);
 
+  const incomeChange = hasPreviousData && previous.income > 0
+    ? Math.round(((current.income - previous.income) / previous.income) * 100)
+    : undefined;
+  const expenseChange = hasPreviousData && previous.expenses > 0
+    ? Math.round(((current.expenses - previous.expenses) / previous.expenses) * 100)
+    : undefined;
+  const balanceChange = hasPreviousData && previous.balance !== 0
+    ? Math.round(((current.balance - previous.balance) / Math.abs(previous.balance)) * 100)
+    : undefined;
+  const investedChange = hasPreviousData && (previous.sentToInvest ?? 0) > 0
+    ? Math.round((((current.sentToInvest ?? 0) - (previous.sentToInvest ?? 0)) / (previous.sentToInvest ?? 1)) * 100)
+    : undefined;
+
+  const transferCount = useMemo(() => transactions.filter(tx => tx.type === 'transfer').length, [transactions]);
+  const investCount = 0;
+
   const breakdownPoints = useMemo(
     () =>
       (agg.subBreakdown as DailyOfWeekPoint[]).map((p) => ({
@@ -121,8 +139,32 @@ export function WeekTab() {
 
   return (
     <main className="w-full">
+      {/* Mobile KPI tabs */}
+      <div className="md:hidden mb-[12px]">
+        <MobileKpiTabs
+          income={current.income}
+          expenses={current.expenses}
+          balance={current.balance}
+          transfersIn={agg.transfersIn}
+          transfersOut={agg.transfersOut}
+          invested={current.sentToInvest ?? 0}
+          incomeChange={incomeChange}
+          expenseChange={expenseChange}
+          balanceChange={balanceChange}
+          investedChange={investedChange}
+          prevPeriodLabel={previousPeriodLabel}
+          incomeCount={agg.incomeCount}
+          expenseCount={agg.expenseCount}
+          transferCount={transferCount}
+          investCount={investCount}
+          formatCurrency={formatCurrency}
+          formatNumber={formatNumber}
+        />
+      </div>
+
       <div className="flex flex-col gap-[14px]">
-          {/* KPI row */}
+          {/* KPI row — desktop only */}
+          <div className="hidden md:block">
           <div className={DASHBOARD_GRID}>
             <div className={KPI_LEFT_GRID}>
               <TrendKpiCard
@@ -180,16 +222,21 @@ export function WeekTab() {
               />
             </div>
           </div>
+          </div>
 
           {/* Row 2: income vs expenses breakdown + accounts */}
           <div className="grid grid-cols-1 lg:grid-cols-[1.55fr_1fr] lg:h-[250px] gap-[14px]">
-            <PeriodBreakdownChart points={breakdownPoints} subtitle={t("charts.byDayThisWeek", "By day · this week")} />
-            <AccountsStackCard
-              startDate={range?.start}
-              endDate={range?.end}
-              formatCurrency={formatCurrency}
-              subtitleOverride={t("charts.accountsWeekSubtitle", "Week-end balance")}
-            />
+            <div className="order-2 md:order-none min-h-0">
+              <PeriodBreakdownChart points={breakdownPoints} subtitle={t("charts.byDayThisWeek", "By day · this week")} />
+            </div>
+            <div className="order-1 md:order-none min-h-0">
+              <AccountsStackCard
+                startDate={range?.start}
+                endDate={range?.end}
+                formatCurrency={formatCurrency}
+                subtitleOverride={t("charts.accountsWeekSubtitle", "Week-end balance")}
+              />
+            </div>
           </div>
 
           {/* Row 3: balance line + heatmap */}
