@@ -53,7 +53,10 @@
     }
   },
   "charts": {
-    "monthlyBalance": "Evolución por semana",
+    "monthlyBalance": "Ingresos vs gastos",
+    "monthlyEvolution": "Mes a mes",
+    "weeklyEvolution": "Semana a semana",
+    "yearlyEvolution": "Año a año",
     "categoryBreakdown": "Desglose por Categoría",
     "spendingByCategory": "Gastos por Categoría",
     "incomeByCategory": "Ingresos por Categoría",

@@ -30,7 +30,7 @@ import { useUserPreferences } from "@/hooks/useUserPreferences";
 import { useExchangeRates } from "@/hooks/useExchangeRates";
 import { usePeriodSelection } from "@/hooks/usePeriodSelection";
 import { usePeriodAggregates } from "@/hooks/usePeriodAggregates";
-import { periodRangeOf, type MonthOfYearPoint } from "@/lib/analytics";
+import { periodRangeOf, formatPeriodLabel } from "@/lib/analytics";
 
 const PAGE_SIZE = 100;
 
@@ -173,17 +173,13 @@ export function YearTab() {
     setTransactionCount(totalCount ?? transactions.length);
   }, [totalCount, transactions.length]);
 
-  const breakdownPoints = useMemo(
-    () =>
-      (agg.subBreakdown as MonthOfYearPoint[]).map((p) => ({
-        label: new Intl.DateTimeFormat(i18n.language || "en", { month: "short" }).format(
-          new Date(2024, p.monthIndex - 1, 1),
-        ),
-        income: p.income,
-        expenses: p.spend,
-      })),
-    [agg.subBreakdown, i18n.language],
-  );
+  const yearlyEvolutionPoints = useMemo(() => {
+    return yearlyData.map((y) => ({
+      label: formatPeriodLabel(y.month, "year", i18n.language),
+      income: y.income,
+      expenses: y.expenses,
+    }));
+  }, [yearlyData, i18n.language]);
 
   return (
     <main className="w-full">
@@ -210,7 +206,7 @@ export function YearTab() {
         />
       </div>
 
-      <div className="flex flex-col gap-[14px]">
+      <div className="flex flex-col gap-3 md:gap-[14px]">
           {/* KPI row — desktop only */}
           <div className="hidden md:block">
           <div className={DASHBOARD_GRID}>
@@ -272,12 +268,12 @@ export function YearTab() {
           </div>
           </div>
 
-          {/* Row 2: Evolution by month + Accounts (year-end balance) */}
+          {/* Row 2: Yearly evolution + Accounts (year-end balance) */}
           <div className="grid grid-cols-1 lg:grid-cols-[1.55fr_1fr] lg:h-[250px] gap-[14px]">
             <div className="order-2 md:order-none min-h-0">
               <PeriodBreakdownChart
-                points={breakdownPoints}
-                subtitle={t("charts.byMonthThisYear", "By month · this year")}
+                points={yearlyEvolutionPoints}
+                subtitle={t("charts.yearlyEvolution", "Year by year")}
               />
             </div>
             <div className="order-1 md:order-none min-h-0">

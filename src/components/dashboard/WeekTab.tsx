@@ -24,14 +24,13 @@ import { useUserPreferences } from "@/hooks/useUserPreferences";
 import { useExchangeRates } from "@/hooks/useExchangeRates";
 import { usePeriodSelection } from "@/hooks/usePeriodSelection";
 import { usePeriodAggregates } from "@/hooks/usePeriodAggregates";
-import { periodRangeOf, formatPeriodLabel, type DailyOfWeekPoint } from "@/lib/analytics";
+import { periodRangeOf, formatPeriodLabel } from "@/lib/analytics";
 
 /** Dashboard's "week" tab — current ISO week vs. previous week. */
 export function WeekTab() {
   const { t, i18n } = useTranslation("dashboard");
   const { monthlyData: weeklyData, isLoading: isDashLoading } = useDashboardData({ granularity: "week" });
   const { formatCurrency, formatNumber } = useLocalization();
-  const lang = i18n.language;
   const { preferences, isLoading: prefsLoading } = useUserPreferences();
   const { convertAmount } = useExchangeRates("EUR");
   const { selectedPeriod, setSelectedPeriod, setAvailablePeriods, setOpeningBalance, setTransactionCount } = usePeriodSelection();
@@ -125,17 +124,15 @@ export function WeekTab() {
   const transferCount = useMemo(() => transactions.filter(tx => tx.type === 'transfer').length, [transactions]);
   const investCount = 0;
 
-  const breakdownPoints = useMemo(
-    () =>
-      (agg.subBreakdown as DailyOfWeekPoint[]).map((p) => ({
-        label: new Intl.DateTimeFormat(i18n.language || "en", { weekday: "short" }).format(
-          new Date(2024, 0, 1 + p.dayIndex),
-        ),
-        income: p.income,
-        expenses: p.spend,
-      })),
-    [agg.subBreakdown, i18n.language],
-  );
+  const weeklyEvolutionPoints = useMemo(() => {
+    const idx = currentIndex >= 0 ? currentIndex : weeklyData.length - 1;
+    const start = Math.max(0, idx - 11);
+    return weeklyData.slice(start, idx + 1).map((w) => ({
+      label: formatPeriodLabel(w.month, "week", i18n.language),
+      income: w.income,
+      expenses: w.expenses,
+    }));
+  }, [weeklyData, currentIndex, i18n.language]);
 
   return (
     <main className="w-full">
@@ -162,7 +159,7 @@ export function WeekTab() {
         />
       </div>
 
-      <div className="flex flex-col gap-[14px]">
+      <div className="flex flex-col gap-3 md:gap-[14px]">
           {/* KPI row — desktop only */}
           <div className="hidden md:block">
           <div className={DASHBOARD_GRID}>
@@ -224,10 +221,10 @@ export function WeekTab() {
           </div>
           </div>
 
-          {/* Row 2: income vs expenses breakdown + accounts */}
+          {/* Row 2: weekly evolution + accounts */}
           <div className="grid grid-cols-1 lg:grid-cols-[1.55fr_1fr] lg:h-[250px] gap-[14px]">
             <div className="order-2 md:order-none min-h-0">
-              <PeriodBreakdownChart points={breakdownPoints} subtitle={t("charts.byDayThisWeek", "By day · this week")} />
+              <PeriodBreakdownChart points={weeklyEvolutionPoints} subtitle={t("charts.weeklyEvolution", "Week by week")} />
             </div>
             <div className="order-1 md:order-none min-h-0">
               <AccountsStackCard

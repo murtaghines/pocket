@@ -12,7 +12,7 @@ import { TrendKpiCard } from "@/components/dashboard/TrendKpiCard";
 import { DailyFlowChart } from "@/components/dashboard/DailyFlowChart";
 import { DailyHeatmapCard } from "@/components/dashboard/DailyHeatmapCard";
 import { AccountsStackCard } from "@/components/dashboard/AccountsStackCard";
-import { WeeklyIncomeExpensesChart } from "@/components/dashboard/WeeklyIncomeExpensesChart";
+import { PeriodBreakdownChart } from "@/components/dashboard/PeriodBreakdownChart";
 import { MonthlyFlowSankey } from "@/components/dashboard/MonthlyFlowSankey";
 import { MobileKpiTabs } from "@/components/dashboard/MobileKpiTabs";
 import { DASHBOARD_GRID, KPI_LEFT_GRID, KPI_RIGHT_GRID } from "@/components/dashboard/kpiGridLayout";
@@ -25,11 +25,11 @@ import { useExchangeRates } from "@/hooks/useExchangeRates";
 import { useAccounts } from "@/hooks/useAccounts";
 import { useMonthSelection } from "@/hooks/useMonthSelection";
 import { usePeriodAggregates } from "@/hooks/usePeriodAggregates";
-import { periodRangeOf, type WeeklyPoint } from "@/lib/analytics";
+import { periodRangeOf, formatPeriodLabel } from "@/lib/analytics";
 
 /** Dashboard's "month" tab — current month vs. previous month. */
 export function MonthTab() {
-  const { t } = useTranslation('dashboard');
+  const { t, i18n } = useTranslation('dashboard');
   const { monthlyData, openingBalanceByMonth, isLoading: isDashLoading } = useDashboardData();
 
   const { formatCurrency, formatNumber, formatMonth: fmtMonth } = useLocalization();
@@ -147,6 +147,16 @@ export function MonthTab() {
 
   const prevPeriodLabel = hasPreviousData ? fmtMonth(previousMonth.month + "-01") : undefined;
 
+  const monthlyEvolutionPoints = useMemo(() => {
+    const idx = currentIndex >= 0 ? currentIndex : monthlyData.length - 1;
+    const start = Math.max(0, idx - 11);
+    return monthlyData.slice(start, idx + 1).map((m) => ({
+      label: formatPeriodLabel(m.month, "month", i18n.language),
+      income: m.income,
+      expenses: m.expenses,
+    }));
+  }, [monthlyData, currentIndex, i18n.language]);
+
   return (
     <>
       <main className="w-full">
@@ -174,7 +184,7 @@ export function MonthTab() {
           />
         </div>
 
-        <div className="flex flex-col gap-[14px]">
+        <div className="flex flex-col gap-3 md:gap-[14px]">
               {/* KPI row — desktop only */}
               <div className="hidden md:block">
               <div className={DASHBOARD_GRID}>
@@ -236,10 +246,13 @@ export function MonthTab() {
               </div>
               </div>
 
-              {/* Row 2: weekly income vs expenses + Accounts */}
+              {/* Row 2: monthly evolution + Accounts */}
               <div className={`${DASHBOARD_GRID} lg:h-[250px]`}>
                 <div className="order-2 md:order-none min-h-0">
-                  <WeeklyIncomeExpensesChart weekly={agg.subBreakdown as WeeklyPoint[]} />
+                  <PeriodBreakdownChart
+                    points={monthlyEvolutionPoints}
+                    subtitle={t("charts.monthlyEvolution", "Month by month")}
+                  />
                 </div>
                 <div className="order-1 md:order-none min-h-0">
                   <AccountsStackCard

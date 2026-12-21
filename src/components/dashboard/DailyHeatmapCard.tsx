@@ -132,8 +132,8 @@ export function DailyHeatmapCard({ dailyTotals, monthKey, convert = identity }: 
       {!monthKey || daysInMonth === 0 ? (
         <EmptyState height="h-[160px]" icon={CalendarDays} message={t("transactions.noTransactions")} />
       ) : (
-        <div className="flex-1 flex flex-col sm:grid sm:grid-cols-[minmax(0,1fr)_auto] gap-4 sm:gap-[20px]">
-          <div className="flex w-full max-w-[280px] flex-col gap-2">
+        <div className="flex-1 flex flex-col md:grid md:grid-cols-[minmax(0,1fr)_auto] gap-4 md:gap-[20px]">
+          <div className="flex w-full md:max-w-[280px] flex-col gap-2">
             <div className="grid grid-cols-7 gap-[6px]">
               {WEEKDAY_KEYS.map((k) => (
                 <div key={k} className="text-center text-[10.5px] font-medium text-muted-foreground/60">
@@ -186,7 +186,7 @@ export function DailyHeatmapCard({ dailyTotals, monthKey, convert = identity }: 
             </div>
           </div>
 
-          <div className="flex flex-row sm:flex-col items-start sm:items-end gap-3 sm:gap-[14px] text-left sm:text-right sm:mt-auto" style={{ minWidth: 96 }}>
+          <div className="grid grid-cols-3 md:grid-cols-1 md:items-end gap-3 md:gap-[14px] text-left md:text-right md:mt-auto" style={{ minWidth: 96 }}>
             {stats.map((s, i) => (
               <div key={i}>
                 <div className="text-[11px] text-muted-foreground">
