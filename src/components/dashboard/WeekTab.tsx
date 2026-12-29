@@ -222,7 +222,7 @@ export function WeekTab() {
           </div>
 
           {/* Row 2: weekly evolution + accounts */}
-          <div className="grid grid-cols-1 lg:grid-cols-[1.55fr_1fr] lg:h-[250px] gap-[14px]">
+          <div className="grid grid-cols-1 lg:grid-cols-[1.55fr_1fr] lg:h-[250px] gap-3 md:gap-[14px]">
             <div className="order-2 md:order-none min-h-0">
               <PeriodBreakdownChart points={weeklyEvolutionPoints} subtitle={t("charts.weeklyEvolution", "Week by week")} />
             </div>
@@ -237,7 +237,7 @@ export function WeekTab() {
           </div>
 
           {/* Row 3: balance line + heatmap */}
-          <div className="grid grid-cols-1 lg:grid-cols-[1.55fr_1fr] lg:h-[300px] gap-[14px]">
+          <div className="grid grid-cols-1 lg:grid-cols-[1.55fr_1fr] lg:h-[300px] gap-3 md:gap-[14px]">
             <DailyFlowChart
               dailyTotals={agg.dailyTotals}
               monthKey={displayMonthKey}
@@ -249,13 +249,13 @@ export function WeekTab() {
           </div>
 
           {/* Row 4: Income by category + Spending by category */}
-          <div className="grid grid-cols-1 lg:grid-cols-[0.9fr_1.72fr] lg:h-[370px] gap-[14px]">
+          <div className="grid grid-cols-1 lg:grid-cols-[0.9fr_1.72fr] lg:h-[370px] gap-3 md:gap-[14px]">
             <CategoryChart data={agg.incomeCategoryData} />
             <SpendingByCategoryChart data={agg.expenseCategoryData} />
           </div>
 
           {/* Row 5: Fixed vs discretionary + Top expenses */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 lg:h-[370px] gap-[14px]">
+          <div className="grid grid-cols-1 lg:grid-cols-2 lg:h-[370px] gap-3 md:gap-[14px]">
             <FixedVsDiscretionaryCard split={agg.essentialSplit} />
             <TopExpensesCard topExpenses={agg.topExpenses} />
           </div>

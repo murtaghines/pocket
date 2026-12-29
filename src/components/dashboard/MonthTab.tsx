@@ -264,7 +264,7 @@ export function MonthTab() {
               </div>
 
               {/* Row 3: Daily balance chart + Daily view heatmap */}
-              <div className="grid grid-cols-1 lg:grid-cols-[1.55fr_1fr] lg:h-[300px] gap-[14px]">
+              <div className="grid grid-cols-1 lg:grid-cols-[1.55fr_1fr] lg:h-[300px] gap-3 md:gap-[14px]">
                 <DailyFlowChart
                   dailyTotals={agg.dailyTotals}
                   monthKey={latestMonthLabel}
@@ -276,13 +276,13 @@ export function MonthTab() {
               </div>
 
               {/* Row 4: Income by category + Spending by category */}
-              <div className="grid grid-cols-1 lg:grid-cols-[0.9fr_1.72fr] lg:h-[370px] gap-[14px]">
+              <div className="grid grid-cols-1 lg:grid-cols-[0.9fr_1.72fr] lg:h-[370px] gap-3 md:gap-[14px]">
                 <CategoryChart data={agg.incomeCategoryData} />
                 <SpendingByCategoryChart data={agg.expenseCategoryData} />
               </div>
 
               {/* Row 5: Monthly flow Sankey + Top expenses */}
-              <div className="grid grid-cols-1 lg:grid-cols-[1.82fr_0.8fr] lg:h-[370px] gap-[14px]">
+              <div className="grid grid-cols-1 lg:grid-cols-[1.82fr_0.8fr] lg:h-[370px] gap-3 md:gap-[14px]">
                 <MonthlyFlowSankey
                   incomeCategories={agg.incomeCategoryData}
                   expenseCategories={agg.expenseCategoryData}

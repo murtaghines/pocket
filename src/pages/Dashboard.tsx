@@ -28,7 +28,7 @@ export default function Dashboard() {
         <BalanceBand />
 
         {/* Content area with negative margin to overlap KPIs over the band */}
-        <div className="px-3 md:px-[34px] md:mt-[-50px] pb-[24px]">
+        <div className="px-[14px] md:px-[34px] md:mt-[-50px] pb-[24px]">
         {!awaitingStartScreen && (
         <Tabs value={activeTab} onValueChange={handleTabChange}>
           <TabsContent value="month" className="mt-0">
